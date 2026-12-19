@@ -44,7 +44,7 @@ Every launcher ends in `tools/macos/winmac.sh`, which takes `winmac.exe`'s argum
 
 - `tools/macos/play-main-mac.sh <exe> [winmac arguments]` sets the launcher's defaults and runs `winmac.sh run`. Each default has a comment in the script saying what it does and what it measured; any switch you set before running it wins. With `WINMAC_GPU=metal` it also sets the native Metal defaults and reads the lighting mode `RAYS` asks for: `tools/macos/rays.sh` (hardware ray tracing with `RAYS=1` or custom tracing replacements), `tools/macos/rays-compute.sh` with `RAYS=compute` (the title's own ray programs and eight bundled compute helpers), or neither with `RAYS=0` (the default without custom tracing replacements).
 - `tools/macos/repro-native.sh <exe>` sets `WINMAC_GPU=metal`, the bridge built by `tools/macos/metal-bridge/metal-bridge.sh` into `target/metal`, and the Series S profile (`WINMAC_CONSOLE=series-x` for Series X), then calls `play-main-mac.sh`.
-- `tools/macos/bench-native.sh` and `tools/macos/score-bench.sh` time a run; see [REPRODUCE.md](REPRODUCE.md).
+- `tools/macos/bench-native.sh` and `tools/macos/score-bench/score-bench.sh` time a run; see [REPRODUCE.md](REPRODUCE.md).
 
 [tuning.md](tuning.md) says which launcher to pick and what each setting trades.
 

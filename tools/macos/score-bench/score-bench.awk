@@ -1,23 +1,3 @@
-#!/bin/sh
-# Scores the 5 s windows of a bench log: min, p5, p10, median, mean and the share of windows at 20, 25 and 30 fps.
-#   tools/macos/score-bench.sh [--buckets] [--detail] <bench log>...
-#   BUCKETS=1 (or --buckets) also summarizes ms buckets (frame/gpu/cpu_gap/upload/present/unmap/worst,
-#             plus WINMAC_METAL_STATS Rust phases/percentiles and WINMAC_METAL_CPU_TIMES bridge stats when present).
-#   DETAIL=1  (or --detail)  prints the bucket summary and every 5 s window.
-set -eu
-LC_ALL=C; export LC_ALL
-buckets="${BUCKETS:-}"
-detail="${DETAIL:-}"
-while [ "$#" -gt 0 ]; do
-  case "$1" in
-    --buckets) buckets=1; shift ;;
-    --detail)  detail=1; shift ;;
-    --)        shift; break ;;
-    *)         break ;;
-  esac
-done
-for log in "$@"; do
-  LC_ALL=C awk -v name="$(basename "$log")" -v buckets="$buckets" -v detail="$detail" '
     function median(arr, count,    i, j, v, s) {
       if (count <= 0) return 0
       for (i = 1; i <= count; i++) s[i] = arr[i]
@@ -169,5 +149,4 @@ for log in "$@"; do
           printf "  %d s  %.2f fps  frame %.1f ms  gpu %.1f ms  cpu~ %.1f ms  upload %.1f ms  present %.2f ms  unmap %.0f ms  worst %.0f ms%s\n", i * 5, f[i], fm[i], g[i], cgap[i], up[i], pr[i], uw[i], wm[i], extra
         }
       }
-    }' "$log"
-done
+    }
