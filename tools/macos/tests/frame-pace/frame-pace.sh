@@ -10,4 +10,4 @@ unset WINMAC_METAL_CPU_TIMES
 WINMAC_PACE_32=0 "$work/check"
 WINMAC_METAL_CPU_TIMES=1 WINMAC_PACE_32=1 "$work/check" 2>"$work/tick.log" || { cat "$work/tick.log"; exit 1; }
 WINMAC_PACE_32=1 "$work/check" 2>"$work/tick.log" || { cat "$work/tick.log"; exit 1; }
-python3 "$here/check-report.py" "$root/tools/macos/frame-pace.py" "$work/tick.log"
+python3 "$here/check-report.py" "$root/tools/macos/analysis/frame-pace.py" "$work/tick.log"
