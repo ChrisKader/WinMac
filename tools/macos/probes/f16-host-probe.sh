@@ -4,7 +4,7 @@
 # forms' results on this Mac: the GPU test
 # emit::f16_host_tests::gpu::host_f16_forms_on_this_gpu, run under Wine. It
 # needs no game and no game data, and opens no window.
-# Usage: tools/macos/f16-host-probe.sh
+# Usage: tools/macos/probes/f16-host-probe.sh
 # Run it in a build window: it refuses while ../notes/QUIET exists. It builds
 # the Windows test binary first, then holds ../shared/game.lock (the lock
 # ../shared/run-game.sh takes; it waits for a run that holds it) only while
@@ -13,7 +13,7 @@
 # WINE names the wine binary (default ../shared/wine-cx, else the cache
 # folder's), WINEPREFIX the prefix (default target/wineprefix-probe).
 set -e
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 ROOT="$PWD"
 TOP="$(dirname "$ROOT")"
 if [[ -e "$TOP/notes/QUIET" ]]; then

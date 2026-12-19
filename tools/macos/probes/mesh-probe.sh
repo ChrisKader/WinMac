@@ -2,7 +2,7 @@
 # Measures how D3DMetal sizes the outputs of mesh shaders: the probe in
 # crates/winmac-shader/src/emit/mesh_probe_tests.rs, run under Wine. It
 # needs no game and no game data, and opens no window.
-# Usage: tools/macos/mesh-probe.sh [file of signature lines]
+# Usage: tools/macos/probes/mesh-probe.sh [file of signature lines]
 # Without a file it measures the probe's built-in sweep. The table goes to
 # standard output and to target/mesh-probe/table.txt; the probe's output
 # with D3DMetal's own messages is kept in target/mesh-probe/output.log.
@@ -10,7 +10,7 @@
 # WINEPREFIX the prefix (default target/wineprefix-probe).
 # WINMAC_MESH_PROBE_DRAW=1 also draws with each line's pipeline.
 set -e
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 ROOT="$PWD"
 # Homebrew's rustup is keg-only (see test-wine.sh).
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
