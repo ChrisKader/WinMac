@@ -3,7 +3,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 cd "$(dirname "$0")/../../.."
-bridge=tools/macos/metal-bridge/bridge.m
+bridge=tools/macos/metal-bridge/bridge/frame-generation.m
 bin=$(mktemp -t winmac-fg-snapshot)
 trap 'unlink "$bin"' EXIT
 {

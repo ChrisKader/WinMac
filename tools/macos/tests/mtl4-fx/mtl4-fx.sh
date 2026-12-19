@@ -28,20 +28,19 @@ nm -gU "$TMP/out/x86_64-unix/winmac_metal.so" | grep -q ___wine_unix_call_funcs
 nm -gU "$TMP/out/arm64-unix/winmac_metal.dylib" | grep -q ___wine_unix_call_funcs
 
 # 2. Verify -DWINMAC_HAVE_MTL4=0 compiles cleanly on both x86_64 and arm64 at macOS 15.0.
-sed -n '/^#import <AppKit\/AppKit.h>/,$p' "$ROOT/tools/macos/metal-bridge/bridge.m" > "$TMP/bridge.m"
 for arch in x86_64 arm64; do
     /usr/bin/clang -include "$TMP/out/winmac-family.h" -arch "$arch" \
         -mmacosx-version-min=15.0 -DWINMAC_HAVE_MTL4=0 -O2 -fobjc-arc -Wall -Wno-unused-function \
         -Werror=unguarded-availability-new \
         -iquote "$ROOT/tools/metal/frame-replay" -iquote "$ROOT/tools/metal/bridge" \
-        -I"$ROOT" -c -x objective-c "$TMP/bridge.m" -o "$TMP/bridge-$arch.o"
+        -I"$ROOT" -c -x objective-c "$ROOT/tools/macos/metal-bridge/bridge.m" -o "$TMP/bridge-$arch.o"
 done
 
 # Fit a saved counter again when the interpolated drawable changes size.
 # Exercise the two call sites without opening a display or sampling FPS.
 {
     printf '%s\n' '#import <Metal/Metal.h>' '#include <assert.h>' '#include <math.h>'
-    sed -n '/^static CGSize hud_window_points;/p; /^struct fps_hud_uniform {/,/^};/p; /^static void fit_fps_hud(/,/^}/p' "$TMP/bridge.m" "$ROOT/tools/metal/bridge/layer-hud.h"
+    sed -n '/^static CGSize hud_window_points;/p; /^struct fps_hud_uniform {/,/^};/p; /^static void fit_fps_hud(/,/^}/p' "$ROOT/tools/macos/metal-bridge/bridge/window.m" "$ROOT/tools/metal/bridge/layer-hud.h"
     cat "$here/hud-main-begin.m"
     sed -n '/^[[:space:]]*fit_fps_hud(&hud,/p' "$ROOT/tools/metal/bridge/mtl4-fx.h"
     cat "$here/hud-main-middle.m"
@@ -54,7 +53,9 @@ done
 # 3. Live MetalFX 4 GPU test.
 {
     cat "$here/fx-smoke-prelude.m"
-    sed -n '/^#define ABI /p; /^struct init_args /p; /^struct release_args /p; /^struct submit_args /p; /^struct wait_args /p; /^struct texture_args /p; /^struct new_buffer_args /p' "$ROOT/tools/macos/metal-bridge/bridge.m"
+    for part in prelude init handles submit textures buffers; do
+        sed -n '/^#define ABI /p; /^struct init_args /p; /^struct release_args /p; /^struct submit_args /p; /^struct wait_args /p; /^struct texture_args /p; /^struct new_buffer_args /p' "$ROOT/tools/macos/metal-bridge/bridge/$part.m"
+    done
     cat "$here/fx-smoke-main.m"
 } > "$TMP/fx_smoke.m"
 

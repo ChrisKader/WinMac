@@ -9,7 +9,7 @@ trap 'rm -f "$tmp/check.m" "$tmp/check"; rmdir "$tmp"' EXIT
 {
     printf '%s\n' '#import <Metal/Metal.h>' '#include <assert.h>' '#include <math.h>'
     # The bridge's own Objective-C source.
-    sed -n '/^static BOOL picture_fit_enabled(/,/^}/p; /^static MTLViewport picture_viewport(/,/^}/p' "$root/tools/macos/metal-bridge/bridge.m"
+    sed -n '/^static BOOL picture_fit_enabled(/,/^}/p; /^static MTLViewport picture_viewport(/,/^}/p' "$root/tools/macos/metal-bridge/bridge/picture-viewport.m"
     cat "$here/check-main.m"
 } > "$tmp/check.m"
 

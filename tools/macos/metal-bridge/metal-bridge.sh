@@ -9,7 +9,7 @@
 # the WINEDLLPATH copy and binds the library to it.
 #
 # WINDOWS_CC is the llvm-mingw clang for x86_64-w64-mingw32. The sources are
-# beside this script: bridge.m (the library), winmac-family.h (the GPU family,
+# beside this script: bridge.m with its parts in bridge/ (the library), winmac-family.h (the GPU family,
 # included before it), gpu-family.m (the launcher's probe) and stub-dll.c (the
 # PE stub). The library is x86_64 because winmac.exe runs under Rosetta: one
 # process, one architecture. macOS 15 is the floor: the backend keeps all its

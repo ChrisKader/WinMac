@@ -6,11 +6,11 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/winmac-drawable.XXXXXX")
 trap 'rm -f "$work/check"; rmdir "$work"' EXIT
 {
     cat "$here/check-prelude.m"
-    sed -n '/^static BOOL fg_drawable_fallback(void)/,/^}/p' tools/macos/metal-bridge/bridge.m
+    sed -n '/^static BOOL fg_drawable_fallback(void)/,/^}/p' tools/macos/metal-bridge/bridge/present.m
     cat "$here/check-main-begin.m"
     sed -n '/id<CAMetalDrawable> drawable_interp = want_fg/,/^        if (!drawable) {$/ {
         /^        if (!drawable) {$/!p
-    }' tools/macos/metal-bridge/bridge.m
+    }' tools/macos/metal-bridge/bridge/present.m
     cat "$here/check-main-end.m"
 } | /usr/bin/clang -arch x86_64 -fobjc-arc -framework Foundation -framework QuartzCore \
     -x objective-c - -o "$work/check"

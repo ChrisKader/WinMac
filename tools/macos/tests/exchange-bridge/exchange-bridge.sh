@@ -14,7 +14,8 @@ test "$(shasum -a 256 < "$cache" | cut -d' ' -f1)" = e073d4e55f0ea3d7a8878c3fabc
 optimized="$work/uniform"
 {
     printf '%s\n' '#import <Foundation/Foundation.h>' '#include <dlfcn.h>' 'typedef uint64_t u64;'
-    sed -n '/^#define ONLY_CACHED /p; /^#define ABI /p; /^struct init_args /p; /^struct pipeline_args /p; /^struct release_args /p' "$root/tools/macos/metal-bridge/bridge.m"
+    sed -n '/^#define ONLY_CACHED /p; /^#define ABI /p; /^struct init_args /p; /^struct pipeline_args /p; /^struct release_args /p' \
+        "$root/tools/macos/metal-bridge/bridge"/{prelude,init,handles,shader-converter,compute-pipeline}.m
     cat "$here/check-main.m"
 } | /usr/bin/clang -arch x86_64 -O2 -fobjc-arc -framework Foundation -x objective-c - -o "$work/check"
 WINMAC_EXCHANGE_28=0 WINMAC_EXCHANGE_DXIL="$optimized" "$work/check" "$bridge" "$work/original" > "$work/output" 2>&1 || { cat "$work/output"; exit 1; }

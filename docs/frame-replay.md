@@ -61,7 +61,7 @@ input, device or execution error.
 
 ## Scope
 
-Presentation and motion sources come from `tools/macos/metal-bridge/bridge.m`.
+Presentation and motion sources come from the parts of the bridge in `tools/macos/metal-bridge/bridge/`.
 The lighting fixture uses its own 96×54 grid and requires 32 SIMD lanes.
 The wide variant also requires support for 768 threads in a 16×48 group.
 These timings describe the fixture, not game FPS or the runtime's 160×90

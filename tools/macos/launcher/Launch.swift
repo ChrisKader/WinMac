@@ -654,8 +654,8 @@ struct Settings: Codable {
               fm.fileExists(atPath: runtime.appendingPathComponent("build/fsr412_native_1080").path) else { return false }
         let built = min(dll, so)
         if let changed = modified(root.appendingPathComponent("tools/metal/fg-projection/projected.h")), changed > built { return false }
-        // The bridge's build script with its sources, and the FSR 4 adapter's: every file in the two folders.
-        for folder in ["tools/macos/metal-bridge", "tools/macos/fsr4/build"] {
+        // The bridge's build script with its sources and their parts, and the FSR 4 adapter's: every file in the folders.
+        for folder in ["tools/macos/metal-bridge", "tools/macos/metal-bridge/bridge", "tools/macos/fsr4/build"] {
             let dir = root.appendingPathComponent(folder)
             for file in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] {
                 // A folder's own date changes when a file in it is replaced; its files are looked at themselves.

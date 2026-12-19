@@ -29,14 +29,13 @@ nm -gU "$tmp/out/arm64-unix/winmac_metal.dylib" | grep -q ___wine_unix_call_func
 file "$tmp/out/x86_64-unix/winmac-msc-worker" | grep -q 'x86_64'
 
 # 3. Compile-time Metal 3 fallback (-DWINMAC_HAVE_MTL4=0) compiles with zero errors on x86_64 and arm64.
-sed -n '/^#import <AppKit\/AppKit.h>/,$p' tools/macos/metal-bridge/bridge.m > "$tmp/bridge.m"
 /usr/bin/clang -include "$tmp/out/winmac-family.h" -arch x86_64 -mmacosx-version-min=15.0 -O2 -fobjc-arc -DWINMAC_HAVE_MTL4=0 \
     -iquote tools/metal/frame-replay -iquote tools/metal/bridge -I. \
-    -c "$tmp/bridge.m" -o "$tmp/bridge-m3.o"
+    -c tools/macos/metal-bridge/bridge.m -o "$tmp/bridge-m3.o"
 test -s "$tmp/bridge-m3.o"
 /usr/bin/clang -include "$tmp/out/winmac-family.h" -arch arm64 -mmacosx-version-min=15.0 -O2 -fobjc-arc -DWINMAC_HAVE_MTL4=0 \
     -iquote tools/metal/frame-replay -iquote tools/metal/bridge -I. \
-    -c "$tmp/bridge.m" -o "$tmp/bridge-m3-arm64.o"
+    -c tools/macos/metal-bridge/bridge.m -o "$tmp/bridge-m3-arm64.o"
 test -s "$tmp/bridge-m3-arm64.o"
 
 # 4. RAM-tier worker sizing helper checks (16 GB, 24 GB, 64 GB).

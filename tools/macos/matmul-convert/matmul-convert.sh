@@ -26,7 +26,7 @@ fi
 {
     cat "$here/convert-prelude.m"
     sed -n '/^typedef struct IRCompiler IRCompiler;/,/^static void configure(IRCompiler \*compiler)/p
-            /^static void configure(IRCompiler \*compiler)/,/^}/ { /^static void configure(IRCompiler \*compiler)/!p; }' "$root/tools/macos/metal-bridge/bridge.m"
+            /^static void configure(IRCompiler \*compiler)/,/^}/ { /^static void configure(IRCompiler \*compiler)/!p; }' "$root/tools/macos/metal-bridge/bridge/shader-converter.m"
     cat "$here/convert-main.m"
 } | /usr/bin/clang -arch x86_64 -O2 -fobjc-arc -framework Foundation -framework Metal \
     -Wl,-stack_size,0x4000000 -x objective-c - -o "$work/convert"

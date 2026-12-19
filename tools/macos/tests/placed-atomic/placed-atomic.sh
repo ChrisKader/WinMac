@@ -7,7 +7,7 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/winmac-placed.XXXXXX")"
 trap 'rm -f "$tmp/check.m" "$tmp/check"; rmdir "$tmp"' EXIT
 {
     cat "$here/check-prelude.m"
-    bridge="$root/tools/macos/metal-bridge/bridge.m"
+    bridge="$root/tools/macos/metal-bridge/bridge/heaps.m"
     sed -n '/^static int format_supports_shader_atomic(/,/^}/p
             /^static MTLTextureUsage sanitize_texture_usage(/,/^}/p
             /^struct placed_args {/,/^}/p' "$bridge"

@@ -1,11 +1,11 @@
 #!/bin/sh
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
-bridge="$root/tools/macos/metal-bridge/bridge.m"
+bridge="$root/tools/macos/metal-bridge/bridge"
 source_dir="$root/tools/metal/frame-replay"
 binary="$root/target/frame-replay"
 rebuild=0
-for input in "$bridge" "$0" "$source_dir/../bridge/shadow-blur.h" "$source_dir/../bridge/shadow-mask.h" "$source_dir"/*.h "$source_dir/main.m" "$source_dir"/*.metal; do
+for input in "$bridge"/*.m "$0" "$source_dir/../bridge/shadow-blur.h" "$source_dir/../bridge/shadow-mask.h" "$source_dir"/*.h "$source_dir/main.m" "$source_dir"/*.metal; do
     if [ ! -x "$binary" ] || [ "$input" -nt "$binary" ]; then
         rebuild=1
         break
@@ -18,8 +18,8 @@ if [ "$rebuild" = 1 ]; then
     {
         sed -n '/^static NSString \*const PRESENT_SOURCE =/,/^    ".*";$/p
                 /^static MTLViewport picture_viewport(/,/^}/p
-                /^static void set_picture_viewport(/,/^}/p' "$bridge"
-        sed -n '/^    static NSString \*const src =$/,/^    NSError \*err = nil;/{ /^    NSError/!p; }' "$bridge"
+                /^static void set_picture_viewport(/,/^}/p' "$bridge/picture-viewport.m"
+        sed -n '/^    static NSString \*const src =$/,/^    NSError \*err = nil;/{ /^    NSError/!p; }' "$bridge/frame-generation.m"
         embed_shader() {
             sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$/\\n"/' "$@"
         }
