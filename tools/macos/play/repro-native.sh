@@ -1,12 +1,12 @@
 #!/bin/bash
 # Starts the title on the native Metal backend. Use WINMAC_UPSCALER_MODE=quality
 # for the original M5 Pro measurements (docs/REPRODUCE.md).
-#   tools/macos/repro-native.sh <full path of the title's executable> [more winmac arguments]
+#   tools/macos/play/repro-native.sh <full path of the title's executable> [more winmac arguments]
 # Any WINMAC_* switch you set before running this wins over the values below (play-main-mac.sh sets the rest).
 set -u
 [ -n "${1:-}" ] || { echo "usage: $0 <the game's executable> [winmac arguments]" >&2; exit 2; }
 exe="$1"; shift
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 # Match setup.sh for both halves of the optional bridge. The controller and
 # capture code are compiled into the same library as the upscaler adapter.
 fsr_stale() {
@@ -84,4 +84,4 @@ fi
 d WINMAC_METAL_TEX_MIP_DROP 0
 cd "$REPO" || exit 1
 # WINMAC_CONSOLE=series-x plays the Series X profile (more memory and GPU load; not measured on 24 GB).
-exec bash tools/macos/play-main-mac.sh "$exe" --console "${WINMAC_CONSOLE:-series-s}" "$@"
+exec bash tools/macos/play/play-main-mac.sh "$exe" --console "${WINMAC_CONSOLE:-series-s}" "$@"

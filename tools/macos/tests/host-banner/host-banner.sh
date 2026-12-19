@@ -8,10 +8,10 @@ trap 'rm -rf "$fixture"' EXIT
 
 # 1. Release-style fixture (Cargo.toml only, no .git) under a minimal PATH.
 rel="$fixture/release"
-mkdir -p "$rel/tools/macos/build"
-cp "$root/tools/macos/host-banner.sh" "$rel/tools/macos/"
+mkdir -p "$rel/tools/macos/build" "$rel/tools/macos/play"
+cp "$root/tools/macos/play/host-banner.sh" "$rel/tools/macos/play/"
 cat "$here/release-manifest.toml" > "$rel/Cargo.toml"
-line=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$rel/tools/macos/host-banner.sh" "$rel")
+line=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$rel/tools/macos/play/host-banner.sh" "$rel")
 case "$line" in
     "winmac: v1.2.3 | macOS "*" | "*" GB") ;;
     *) echo "Unexpected release banner: $line" >&2; exit 1 ;;
@@ -19,14 +19,14 @@ esac
 
 # 2. Git-checkout fixture (Cargo.toml + commit): includes short SHA after version.
 repo="$fixture/git"
-mkdir -p "$repo/tools/macos"
-cp "$root/tools/macos/host-banner.sh" "$repo/tools/macos/"
+mkdir -p "$repo/tools/macos/play"
+cp "$root/tools/macos/play/host-banner.sh" "$repo/tools/macos/play/"
 cp "$rel/Cargo.toml" "$repo/Cargo.toml"
 git -C "$repo" init -q
 git -C "$repo" -c user.name=test -c user.email=test@example.com add Cargo.toml
 git -C "$repo" -c user.name=test -c user.email=test@example.com commit -q -m "init"
 sha=$(git -C "$repo" rev-parse --short HEAD)
-git_line=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$repo/tools/macos/host-banner.sh" "$repo")
+git_line=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$repo/tools/macos/play/host-banner.sh" "$repo")
 case "$git_line" in
     "winmac: v1.2.3 ($sha) | macOS "*" | "*" GB") ;;
     *) echo "Unexpected git banner: $git_line" >&2; exit 1 ;;
@@ -34,7 +34,7 @@ esac
 
 # 3. Real repo root matches Cargo.toml version and reports macOS and GB.
 real_ver=$(awk -F'"' '/^version = "/ {print $2; exit}' "$root/Cargo.toml")
-real_line=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$root/tools/macos/host-banner.sh" "$root")
+real_line=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$root/tools/macos/play/host-banner.sh" "$root")
 case "$real_line" in
     "winmac: v$real_ver"*" | macOS "*" | "*" GB") ;;
     *) echo "Unexpected real repo banner: $real_line" >&2; exit 1 ;;
@@ -42,10 +42,10 @@ esac
 
 # 4. Failing play-main-mac.sh launch (mimicking an early Wine failure): banner is line 1 on stderr,
 #    before selected lighting and before the Wine error, and stdout stays empty.
-cp "$root/tools/macos/play-main-mac.sh" "$rel/tools/macos/"
+cp "$root/tools/macos/play/play-main-mac.sh" "$rel/tools/macos/play/"
 cat "$here/stubs/winmac.sh" > "$rel/tools/macos/build/winmac.sh"
 chmod +x "$rel/tools/macos/build/winmac.sh"
-if env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin WINMAC_GPU=metal RAYS=0 sh "$rel/tools/macos/play-main-mac.sh" test.exe >"$fixture/out" 2>"$fixture/err"; then
+if env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin WINMAC_GPU=metal RAYS=0 sh "$rel/tools/macos/play/play-main-mac.sh" test.exe >"$fixture/out" 2>"$fixture/err"; then
     echo "Expected failing stub winmac.sh to exit non-zero" >&2
     exit 1
 fi

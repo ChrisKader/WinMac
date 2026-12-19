@@ -1,5 +1,5 @@
 #!/bin/bash
-# One timed run of tools/macos/repro-native.sh for comparing settings: it starts the game, lets it run DURATION seconds
+# One timed run of tools/macos/play/repro-native.sh for comparing settings: it starts the game, lets it run DURATION seconds
 # (the first screens are passed by the key presses play-main-mac.sh sends), stops only the processes it started, and
 # prints the score of the run's 5 s windows.
 #   tools/macos/bench-native.sh <game executable> <tag> [seconds=300] [WINMAC_X=value ...]
@@ -14,7 +14,7 @@ mem=$(ioreg -r -d 1 -c AGXAccelerator -w0 | grep -o '"In use system memory"=[0-9
 [ "${mem:-0}" -lt 3000000000 ] || { echo "the GPU still holds $((mem / 1048576)) MiB from an earlier run; wait or reboot" >&2; exit 1; }
 mkdir -p "$REPO/bench-logs"; log="$REPO/bench-logs/$tag.log"
 kids() { for c in $(pgrep -P "$1"); do kids "$c"; echo "$c"; done; }
-"$REPO/tools/macos/repro-native.sh" "$exe" > "$log" 2>&1 &
+"$REPO/tools/macos/play/repro-native.sh" "$exe" > "$log" 2>&1 &
 top=$!
 sleep "$dur"
 for p in $(kids "$top"); do kill "$p" 2>/dev/null; done; kill "$top" 2>/dev/null

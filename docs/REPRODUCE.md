@@ -33,7 +33,7 @@ Other memory sizes work but were not measured: results will differ. 16 GB Macs n
    numbers mean nothing. Start it once, wait until the world is up, close it.
 5. Play, with exactly the measured settings:
    ```bash
-   WINMAC_UPSCALER_MODE=quality tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+   WINMAC_UPSCALER_MODE=quality tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
    ```
    These measurements predate the Balanced (58%) default. Use Quality for the warm-up and timed runs to keep the original render size.
 6. Measure a timed run (5 minutes, passes the first screens by key press, stops only its own processes):

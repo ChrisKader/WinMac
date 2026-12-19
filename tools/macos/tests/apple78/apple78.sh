@@ -5,13 +5,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 cd "$(dirname "$0")/../../../.."
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
-mkdir -p "$root/tools/macos" "$root/target/metal"
-cp tools/macos/repro-native.sh "$root/tools/macos/"
+mkdir -p "$root/tools/macos/play" "$root/target/metal"
+cp tools/macos/play/repro-native.sh "$root/tools/macos/play/"
 cat "$here/stubs/gpu-family.sh" > "$root/target/metal/gpu-family"
 chmod +x "$root/target/metal/gpu-family"
-cat "$here/stubs/play-main-mac.sh" > "$root/tools/macos/play-main-mac.sh"
+cat "$here/stubs/play-main-mac.sh" > "$root/tools/macos/play/play-main-mac.sh"
 launch() {
-    env -i PATH="$PATH" "$@" bash "$root/tools/macos/repro-native.sh" test.exe
+    env -i PATH="$PATH" "$@" bash "$root/tools/macos/play/repro-native.sh" test.exe
 }
 for f in 1007 1008; do
     indirect=_

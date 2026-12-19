@@ -7,13 +7,13 @@ fixture="$(mktemp -d "${TMPDIR:-/tmp}/winmac-lighting.XXXXXX")"
 trap 'rm -rf "$fixture"' EXIT
 dir="$fixture/tools/macos"
 # A folder of replacements as a user gives one: three tracing programs in rt/, and (below) the eight helpers.
-mkdir -p "$dir/build" "$fixture/shaders/replace/rt"
+mkdir -p "$dir/build" "$dir/play" "$fixture/shaders/replace/rt"
 for hash in 0873f80dd84a3c5c 3592426e3e9142d8 f22a76fcb967ee59; do
     echo 'void main() {}' > "$fixture/shaders/replace/rt/$hash.compute.hlsl"
     echo '0 1 8' > "$fixture/shaders/replace/rt/$hash.compute.views"
 done
 for name in repro-native play-main-mac rays rays-compute; do
-    cp "$root/tools/macos/$name.sh" "$dir/"
+    cp "$root/tools/macos/play/$name.sh" "$dir/play/"
 done
 cat "$here/stubs/winmac-ambient.sh" > "$dir/build/winmac.sh"
 chmod +x "$dir/build/winmac.sh"
@@ -21,7 +21,7 @@ chmod +x "$dir/build/winmac.sh"
 check_lighting() {
     expected=$1
     shift
-    env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "$@" bash "$dir/repro-native.sh" test.exe > /dev/null 2>"$fixture/log"
+    env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "$@" bash "$dir/play/repro-native.sh" test.exe > /dev/null 2>"$fixture/log"
     grep -Fxq "play-main-mac.sh: selected lighting: $expected" "$fixture/log" || {
         cat "$fixture/log" >&2
         exit 1
@@ -38,7 +38,7 @@ check_lighting hardware WINMAC_SHADER_REPLACE_DIR="$fixture"
 check() {
     expected=$1
     shift
-    actual=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "$@" bash "$dir/repro-native.sh" test.exe)
+    actual=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "$@" bash "$dir/play/repro-native.sh" test.exe)
     if [ "$actual" != "$expected" ]; then
         echo "Expected $expected for $*, got $actual" >&2
         exit 1
@@ -85,7 +85,7 @@ check unset/some RAYS=hybrid "$given"
 check unset/ RAYS=compute
 check unset/some RAYS=compute "$given"
 for needs in RAYS=hybrid 'RAYS=1 WINMAC_RAY_QUERIES=0'; do
-    if env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin $needs bash "$dir/repro-native.sh" test.exe >/dev/null 2>"$fixture/error"; then
+    if env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin $needs bash "$dir/play/repro-native.sh" test.exe >/dev/null 2>"$fixture/error"; then
         exit 1
     fi
     grep -Fq 'this lighting needs tracing shaders' "$fixture/error"
@@ -101,7 +101,7 @@ check "2/$probe/1" RAYS=hybrid WINMAC_BVH_BRANCH=2 WINMAC_SHADER_REPLACE="$probe
 cat "$here/stubs/winmac-builders.sh" > "$dir/build/winmac.sh"
 check 1/1/0// RAYS=hybrid "$given"
 for conflict in WINMAC_METAL_RT=only WINMAC_BVH_BUILDER=0 WINMAC_STRUCTURE_VIEWS=0; do
-    if env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin RAYS=hybrid "$given" "$conflict" bash "$dir/repro-native.sh" test.exe 2>"$fixture/error"; then
+    if env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin RAYS=hybrid "$given" "$conflict" bash "$dir/play/repro-native.sh" test.exe 2>"$fixture/error"; then
         exit 1
     fi
     grep -q 'requires both BVH builders' "$fixture/error"

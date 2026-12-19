@@ -6,11 +6,11 @@ For general settings, the higher source wins. [DualSense launch defaults](#duals
 
 1. **Environment variables** you put in front of a launcher (`WINMAC_*`, `RAYS`). They win over everything.
 2. **The F10 menu** and its file, **`settings.ini`**, beside your saves.
-3. **The launcher's defaults** (`tools/macos/play-main-mac.sh`, `tools/macos/rays.sh`, `tools/macos/repro-native.sh`).
+3. **The launcher's defaults** (`tools/macos/play/play-main-mac.sh`, `tools/macos/play/rays.sh`, `tools/macos/play/repro-native.sh`).
 
 ```bash
 # A variable before the launcher applies to that run only:
-WINMAC_METAL_PRESENT_FILTER=linear tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+WINMAC_METAL_PRESENT_FILTER=linear tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 ---
@@ -19,9 +19,9 @@ WINMAC_METAL_PRESENT_FILTER=linear tools/macos/repro-native.sh "/path/to/<title 
 
 | Launcher | Use it for |
 |---|---|
-| `tools/macos/repro-native.sh <exe>` | **Recommended.** Native Metal backend, Series S profile, the title's own output size (the stand-in lighting unless `RAYS` says otherwise, see section 3) |
-| `WINMAC_GAME_EXE=<exe> tools/macos/play-logged.sh <name>` | The same, with the session's log kept in `bench-logs/<name>.log` (frames over 100 ms are noted) |
-| `tools/macos/play-main-mac.sh <exe>` | Apple's D3DMetal path. No Metal ray tracing |
+| `tools/macos/play/repro-native.sh <exe>` | **Recommended.** Native Metal backend, Series S profile, the title's own output size (the stand-in lighting unless `RAYS` says otherwise, see section 3) |
+| `WINMAC_GAME_EXE=<exe> tools/macos/play/play-logged.sh <name>` | The same, with the session's log kept in `bench-logs/<name>.log` (frames over 100 ms are noted) |
+| `tools/macos/play/play-main-mac.sh <exe>` | Apple's D3DMetal path. No Metal ray tracing |
 
 `WINMAC_CONSOLE=series-x` plays the Series X profile (more memory and GPU load; Series S is the measured one).
 In the launcher’s **Advanced** tab, search for `WINMAC_SKIP_CPU_CHECK`, enable it and enter `1` only if your environment can execute AVX2 instructions despite failing the startup check. This skips the check alone. Without AVX2 support or emulation, the game can still crash with an illegal instruction. Leave it disabled by default.
@@ -122,7 +122,7 @@ On the native Metal backend the title's own lighting can be ray traced: lamps li
 | Setting | Lighting | Needs |
 |---|---|---|
 | nothing | The stand-ins: the translated shaders with an even fill light in place of the rays, flatter at night | nothing |
-| **`RAYS=compute`** | The title's own ray programs, unchanged: its structure builder runs on the Mac and its ray passes walk the structures as translated compute (`tools/macos/rays-compute.sh`). No Metal ray queries | Takes the eight compute helpers of a folder given with `WINMAC_SHADERS_DIR`, where it has them. Set `WINMAC_COMPUTE_PACK=0` to leave them out |
+| **`RAYS=compute`** | The title's own ray programs, unchanged: its structure builder runs on the Mac and its ray passes walk the structures as translated compute (`tools/macos/play/rays-compute.sh`). No Metal ray queries | Takes the eight compute helpers of a folder given with `WINMAC_SHADERS_DIR`, where it has them. Set `WINMAC_COMPUTE_PACK=0` to leave them out |
 | **`RAYS=1`** | Metal hardware ray tracing: the title's own ray programs, translated as Metal ray queries (`WINMAC_RAY_QUERIES=1`). No shader files are needed | Native Metal backend. Also selected automatically with `WINMAC_SHADERS_DIR` or `WINMAC_SHADER_REPLACE_DIR` |
 | **`WINMAC_SHADERS_DIR=<folder>`** | A folder of [replacement shaders](../shaders/replace/README.md) of your own (`<hash>.<stage>.hlsl`, with `.views` beside a tracing one; an `rt/` folder inside is read too). The build compiles it and `RAYS=1` takes every tracing replacement in it; a program with one runs it in place of its translation | Build again after changing it (`tools/macos/build/winmac.sh --version`). `RAYS=hybrid` needs one. `RAYS_PLUS=1` takes every replacement in it |
 | **`WINMAC_RAY_QUERIES`** | `1` (set by `RAYS=1`): a ray program whose every walk of a ray-tracing structure the translator explains is a Metal ray query. A list of 16-digit program hashes: those programs only. `0`: off, tracing is left to replacements | A program `WINMAC_SHADER_REPLACE` names keeps its replacement. The log says `ray queries:` once per program, with the reason where one is not translated |
@@ -130,8 +130,8 @@ On the native Metal backend the title's own lighting can be ray traced: lamps li
 | `RAYS_PLUS=1` | With hardware ray tracing: takes all replacements in the folder `WINMAC_SHADERS_DIR` names and its `rt/` | as above |
 
 ```bash
-RAYS=compute tools/macos/repro-native.sh "/path/to/<title executable>.exe"
-RAYS=compute WINMAC_GAME_EXE="/path/to/<title executable>.exe" tools/macos/play-logged.sh compute1
+RAYS=compute tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
+RAYS=compute WINMAC_GAME_EXE="/path/to/<title executable>.exe" tools/macos/play/play-logged.sh compute1
 ```
 
 **`RAYS=compute`** sets `WINMAC_BVH_BUILDER=1` (the builder's own programs run), `WINMAC_STRUCTURE_VIEWS=1` (a structure's view gives the ray programs its address; without it every ray misses), `WINMAC_BVH_BRANCH=3` (branch by node kind and box layout with compact parallel ray tests), `WINMAC_RAY_SKIP=0`, and `WINMAC_AMBIENT` and `WINMAC_ALPHA_LIGHT` empty (the stand-ins off). The launcher warns if `WINMAC_METAL_RT` is also set. The title keeps its own quality settings and output size, and the F10 menu is there as in the other modes. The first starts translate every shader again (its switches are part of the translation): about 4,900 programs over two starts of 2.5 minutes here. Measured on a 24 GB M5 Pro (night, standing, 1280x720 rendered for 1920x1080, frame generation off, three runs each): 18.5 fps (lowest 5 s window 16.2) with the GPU at 53 ms a frame, where the stand-ins give 22.7 fps (lowest 21.0) at 42 ms. The README's "Which to choose" says which mode suits what.
@@ -176,7 +176,7 @@ Mode 4 fell within the observed range for mode 3. The default stays at 3. The la
 ### Balanced rendering
 
 ```bash
-RAYS=1 WINMAC_UPSCALER_MODE=balanced tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+RAYS=1 WINMAC_UPSCALER_MODE=balanced tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 At 1920×1080 output this asks the game for 1120×624 internal rendering instead of 1280×720, about 24% fewer pixels. The window, UI output resolution and lighting selection stay the same. Fine details may look softer. Balanced (58%) is the default for all lighting modes. Choose **Graphics → Render quality → Quality** or set `WINMAC_UPSCALER_MODE=quality` for the game’s original render dimensions.
@@ -199,7 +199,7 @@ ray directions` in the log. Omit the switch for a control run.
 Rebuild the Metal bridge, then start with
 
 ```sh
-WINMAC_APPLE78=1 tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+WINMAC_APPLE78=1 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 On Apple GPU families 7 and 8 this sets 1280×720 output and disables Retina
@@ -248,7 +248,7 @@ earlier menu frames with `WINMAC_METAL_HITCH_MS=1` on repeated warm-cache starts
 `WINMAC_OUTPUT=<width>x<height>` makes the title's output that size, one of its display modes; on the Series S profile at most 1920x1080 (its back buffers hold no more). At 1280×720 output, Balanced renders at 736×416 on the supported build. It is the way to run `RAYS=compute` faster:
 
 ```bash
-RAYS=compute WINMAC_OUTPUT=1280x720 tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+RAYS=compute WINMAC_OUTPUT=1280x720 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 | `RAYS=compute WINMAC_UPSCALER_MODE=quality`, 24 GB M5 Pro, night, standing, frame generation off | fps (lowest 5 s window) | GPU ms |
@@ -460,7 +460,7 @@ On an Apple family 10 GPU with MetalFX frame generation available, the launchers
 Look for `projected interpolation active` in the terminal. The switch leaves the render size, temporal upscaler, lighting and presentation timing alone. To go back to MetalFX interpolation, set `WINMAC_METALFX_FG_PROJECT=0`:
 
 ```bash
-WINMAC_METALFX_FG_PROJECT=0 tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+WINMAC_METALFX_FG_PROJECT=0 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 The motion guard samples the repaired motion vectors on the GPU. During quick turns or fast local movement, MetalFX takes over until six quiet snapshots have completed. The guard reads completed work asynchronously, so the first frame of a sudden movement can still use projection. The log reports the first 24 changes of state. During sustained fast movement expect the usual MetalFX cost.
@@ -484,7 +484,7 @@ Run `tools/macos/tests/fg-projection/fg-projection.sh` to check pass selection. 
 **Recent Metal pipelines.** After playing, you can prepare matching pipelines from your play history and exit. This is useful after a Metal cache reset if the pipeline history is still available. Use the same rendering options and cache folders as during play. For example, with hardware ray tracing run
 
 ```bash
-RAYS=1 WINMAC_PREWARM=recent tools/macos/repro-native.sh "/path/to/game.exe"
+RAYS=1 WINMAC_PREWARM=recent tools/macos/play/repro-native.sh "/path/to/game.exe"
 ```
 
 In WinMac.app, choose **Graphics → Prepare recent pipelines** for the same one-time operation with your current settings. Follow progress in Session. The command reports progress, archive hits and additions. It can take several minutes. It skips the full shader scan and leaves the usual shader preparation setting unchanged. Without matching history it builds nothing. New scenes and pipelines the pack cannot reproduce still need work during play.

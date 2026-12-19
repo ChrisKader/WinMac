@@ -4,8 +4,8 @@
 # 163-164 ms a frame, ~6.1 fps). Everything play-main-mac.sh sets, plus the
 # memory and output settings below. Any switch you set yourself wins.
 #
-#   tools/macos/play-24gb.sh <title executable>          start the title
-#   tools/macos/play-24gb.sh <title executable> warmup   shader cache + pipeline
+#   tools/macos/play/play-24gb.sh <title executable>          start the title
+#   tools/macos/play/play-24gb.sh <title executable> warmup   shader cache + pipeline
 #                                                        library first (once, and
 #                                                        after a translator change)
 #
@@ -23,7 +23,7 @@ esac
 [ -f "$exe_path" ] || { echo "no such file: $exe_path" >&2; exit 2; }
 exe_name=$(basename "$exe_path")
 game=$(cd "$(dirname "$exe_path")" 2>/dev/null && pwd) || { echo "no such folder: $(dirname "$exe_path")" >&2; exit 2; }
-root=$(cd "$(dirname "$0")/../.." && pwd)
+root=$(cd "$(dirname "$0")/../../.." && pwd)
 # Wine's Z: drive is the Mac's /.
 wine_game="Z:$(printf '%s' "$game" | tr '/' '\\')"
 d() { eval "[ -n \"\${$1+x}\" ]" || export "$1=$2"; }
@@ -45,7 +45,7 @@ if [ "$mode" = warmup ]; then
     # The same translation switches as the run, so the cache keys match:
     # play-main-mac.sh's defaults, without starting the title.
     env_file=$(mktemp "${TMPDIR:-/tmp}/winmac-play-env.XXXXXX")
-    sed '$d' "$root/tools/macos/play-main-mac.sh" | sed 's/^exe="\$1"; shift$/exe=x/; s/^\[ -n "\$1" \].*$//' > "$env_file"
+    sed '$d' "$root/tools/macos/play/play-main-mac.sh" | sed 's/^exe="\$1"; shift$/exe=x/; s/^\[ -n "\$1" \].*$//' > "$env_file"
     . "$env_file"; rm -f "$env_file"
     exec "$root/tools/macos/build/winmac.sh" translate --cache --pipelines "$wine_game"
 fi
@@ -53,6 +53,6 @@ fi
 # the ray-traced passes left out unless WINMAC_RAY_SKIP says otherwise.
 if [ "${WINMAC_SERIES_S:-0}" = 1 ]; then
     export WINMAC_RAY_SKIP="${WINMAC_RAY_SKIP:-1}"
-    exec "$root/tools/macos/play-main-mac.sh" "$wine_game\\$exe_name" --console series-s
+    exec "$root/tools/macos/play/play-main-mac.sh" "$wine_game\\$exe_name" --console series-s
 fi
-exec "$root/tools/macos/play-main-mac.sh" "$wine_game\\$exe_name"
+exec "$root/tools/macos/play/play-main-mac.sh" "$wine_game\\$exe_name"

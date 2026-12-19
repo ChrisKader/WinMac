@@ -32,7 +32,7 @@ mkdir -p "$backup/target"
 ditto -x -k "$zip" "$work"
 stage="$work/WinMac"
 app="$stage/WinMac.app"
-[[ -f $stage/.winmac-root && -x $stage/setup.sh && -x $stage/tools/macos/repro-native.sh &&
+[[ -f $stage/.winmac-root && -x $stage/setup.sh && -x $stage/tools/macos/play/repro-native.sh &&
    $(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist") == "${tag#v}" &&
    $(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist") == com.sahib453.winmac.launcher ]] ||
     fail "The release is incomplete or has the wrong version."

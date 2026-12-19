@@ -25,7 +25,7 @@ ditto -x -k "$zip" unpacked
 (
     cd unpacked/WinMac
     codesign --verify --strict WinMac.app
-    test -x setup.sh && test -x tools/macos/repro-native.sh || exit 1
+    test -x setup.sh && test -x tools/macos/play/repro-native.sh || exit 1
     test -f 'START HERE.txt'
     test -f .cargo/config.toml
     test ! -e target

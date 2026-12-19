@@ -9,7 +9,7 @@ log=$(mktemp "$PWD/target/prewarm.XXXXXXXX")
 trap 'printf "\nWINMAC_END %s\n" "$?" >> "$log"' EXIT
 echo "Shader preparation log: $log" >&2
 show_progress() {
-    local window="$PWD/target/prewarm-window" source_file=tools/macos/prewarm-window.swift
+    local window="$PWD/target/prewarm-window" source_file=tools/macos/play/prewarm-window.swift
     if [ ! -x "$window" ] || [ "$source_file" -nt "$window" ]; then
         if ! swiftc -swift-version 5 "$source_file" -o "$window.$$" || ! mv -f "$window.$$" "$window"; then
             echo "Progress window unavailable. Continuing in the terminal." >&2

@@ -55,7 +55,7 @@ Before the first start, and again whenever the user reports a problem:
 ## Run
 
 ```bash
-tools/macos/repro-native.sh "/path/to/<the game's executable>.exe"
+tools/macos/play/repro-native.sh "/path/to/<the game's executable>.exe"
 ```
 
 That is the recommended launcher (native Metal backend, the measured defaults). A macOS path or a `Z:\...` path
@@ -65,7 +65,7 @@ For the game's own ray-traced lighting (lamps and headlamps that light and shado
 included by default), put `RAYS=compute` in front of either launcher:
 
 ```bash
-RAYS=compute tools/macos/repro-native.sh "/path/to/<the game's executable>.exe"
+RAYS=compute tools/macos/play/repro-native.sh "/path/to/<the game's executable>.exe"
 ```
 
 Its first two or three starts translate the shaders again (its own cache entries; slow, things missing meanwhile),
@@ -77,7 +77,7 @@ output size translates shaders again too.
 To keep a log of the session in `bench-logs/<name>.log`:
 
 ```bash
-WINMAC_GAME_EXE="/path/to/<the game's executable>.exe" tools/macos/play-logged.sh <name>
+WINMAC_GAME_EXE="/path/to/<the game's executable>.exe" tools/macos/play/play-logged.sh <name>
 ```
 
 The launchers press Enter on the first screens by themselves (20, 30 and 40 s after start).

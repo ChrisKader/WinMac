@@ -10,9 +10,9 @@ trap 'rm -rf "$work"' EXIT
 cat "$here/stubs/mocks.sh" > "$work/mocks"
 
 release="$work/release"
-mkdir -p "$release/WinMac.app" "$release/tools/macos/metal-bridge"
-touch "$release/.winmac-root" "$release/WinMac.app/new" "$release/setup.sh" "$release/tools/macos/repro-native.sh"
-chmod +x "$release/setup.sh" "$release/tools/macos/repro-native.sh"
+mkdir -p "$release/WinMac.app" "$release/tools/macos/metal-bridge" "$release/tools/macos/play"
+touch "$release/.winmac-root" "$release/WinMac.app/new" "$release/setup.sh" "$release/tools/macos/play/repro-native.sh"
+chmod +x "$release/setup.sh" "$release/tools/macos/play/repro-native.sh"
 cat "$here/stubs/metal-bridge.sh" > "$release/tools/macos/metal-bridge/metal-bridge.sh"
 
 seed_bridge() {

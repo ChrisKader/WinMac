@@ -282,7 +282,7 @@ your own cached shader. Keep the generated file outside the checkout.
 ```sh
 out=$(mktemp -d)
 cargo run --quiet --locked --offline -p winmac-shader --example matmul_dxil -- hair uniform < "$hair" > "$out/uniform.dxil" &&
-WINMAC_EXCHANGE_28=1 WINMAC_EXCHANGE_DXIL="$out/uniform.dxil" tools/macos/repro-native.sh "$exe"
+WINMAC_EXCHANGE_28=1 WINMAC_EXCHANGE_DXIL="$out/uniform.dxil" tools/macos/play/repro-native.sh "$exe"
 ```
 
 Look for `exchange28: uniform HairOnly active=1`. An early cache miss defers

@@ -1,12 +1,12 @@
 #!/bin/sh
 # Starts the title with the launcher's default settings (see README.md).
-# Usage: tools/macos/play-main-mac.sh <the title's executable> [more winmac arguments]
+# Usage: tools/macos/play/play-main-mac.sh <the title's executable> [more winmac arguments]
 # Any switch you set yourself before running this wins over the defaults below.
 [ -n "$1" ] || { echo "usage: $0 <the game's executable>" >&2; exit 2; }
 exe="$1"; shift
 # Log WinMac, macOS, and Mac hardware info up front so early failures (e.g. Wine/prewarm) still identify the host.
 _banner_dir=$(dirname "$0")
-[ -f "$_banner_dir/host-banner.sh" ] && sh "$_banner_dir/host-banner.sh" "$_banner_dir/../.." >&2 || true
+[ -f "$_banner_dir/host-banner.sh" ] && sh "$_banner_dir/host-banner.sh" "$_banner_dir/../../.." >&2 || true
 # A macOS path (/Users/...) becomes the Z: drive path Wine gives the same file.
 case "$exe" in /*) exe="Z:$(printf '%s' "$exe" | tr '/' '\\')" ;; esac
 # The BCPack tables file (WINMAC_BCPACK_TABLES, docs/tuning.md) the same way.
@@ -24,10 +24,10 @@ export WINMAC_UPSCALER_MODE="${WINMAC_UPSCALER_MODE:-balanced}"
 # Read the native Metal lighting mode before applying the stand-in defaults.
 # RAYS=0 selects the stand-ins even with local tracing shaders installed.
 # RAYS=1 traces by the title's own ray programs, translated as Metal ray queries: no shader files are needed.
-# WINMAC_SHADERS_DIR=<folder> gives replacement shaders of your own (tools/macos/rays.sh).
+# WINMAC_SHADERS_DIR=<folder> gives replacement shaders of your own (tools/macos/play/rays.sh).
 # RAYS=hybrid uses both builders and leaves one screen-probe pass in compute; it needs such a folder.
 # A folder given changes the launcher's default to RAYS=1.
-# RAYS=compute needs no tracing replacements (tools/macos/rays-compute.sh): the console's builder
+# RAYS=compute needs no tracing replacements (tools/macos/play/rays-compute.sh): the console's builder
 # and the title's own ray programs run as translated compute, with no Metal ray queries.
 rays_default=0
 if [ -n "${WINMAC_SHADERS_DIR:-}" ] || [ -n "${WINMAC_SHADER_REPLACE_DIR:-}" ]; then
@@ -276,7 +276,7 @@ if [ "${WINMAC_GPU:-}" = metal ]; then
   # Spacing is on by default only on Apple family 10, where it was measured with projection. On an M4 Max (family 9,
   # MetalFX interpolation, #250) it held pacing at 50 ms / 20 fps for a whole session with 34.9 ms frames otherwise;
   # other GPUs keep it off unless WINMAC_METALFX_FG_SPACING=1 is set.
-  fg_family=$("$(dirname "$0")/../../target/metal/gpu-family" 2> /dev/null) || fg_family=0
+  fg_family=$("$(dirname "$0")/../../../target/metal/gpu-family" 2> /dev/null) || fg_family=0
   if [ "$fg_family" = 1010 ]; then d WINMAC_METALFX_FG_SPACING 1; else d WINMAC_METALFX_FG_SPACING 0; fi
   # The translator's shorter 16-bit float roundings, the same bits as its default ones. Measured on Apple family 10
   # only (24 GB M5 Pro, 18 Dec 2026: hardware rays, FSR 4 Lite, 1920x1080, Balanced, frame generation off): GPU time
@@ -337,4 +337,4 @@ fi
 [ "$(sysctl -n hw.memsize 2>/dev/null || echo 0)" -lt 51539607552 ] ||
   [ "$(sysctl -n vm.global_user_wire_limit 2>/dev/null || echo 0)" -ge 68719476736 ] ||
   echo "play-main-mac.sh: runs may slow down partway; see docs/SLOW-RUNS.md \"Optional: the wire limit\" (needs sudo)" >&2
-exec "$(dirname "$0")/build/winmac.sh" run --execute "$exe" "$@"
+exec "$(dirname "$0")/../build/winmac.sh" run --execute "$exe" "$@"

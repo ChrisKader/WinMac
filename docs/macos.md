@@ -13,8 +13,8 @@ Related pages:
 
 - WinMac is built for Windows (`x86_64-pc-windows-gnullvm`) and runs under CrossOver's Wine, built from CodeWeavers' published source. Rosetta 2 runs the x86-64 code of both WinMac and the title, including AVX2.
 - Direct3D 12 reaches the GPU one of two ways:
-  - **Apple's D3DMetal** (from the Game Porting Toolkit), which turns desktop Direct3D 12 into Metal. This is the default of `tools/macos/play-main-mac.sh`.
-  - **The native Metal backend** (`WINMAC_GPU=metal`): a bridge inside the Wine process that hands title memory to Metal without copies and encodes the title's work itself. `tools/macos/repro-native.sh` and `tools/macos/play-logged.sh` start it. Its design is in [metal/](metal/).
+  - **Apple's D3DMetal** (from the Game Porting Toolkit), which turns desktop Direct3D 12 into Metal. This is the default of `tools/macos/play/play-main-mac.sh`.
+  - **The native Metal backend** (`WINMAC_GPU=metal`): a bridge inside the Wine process that hands title memory to Metal without copies and encodes the title's work itself. `tools/macos/play/repro-native.sh` and `tools/macos/play/play-logged.sh` start it. Its design is in [metal/](metal/).
 - DXMT cannot be used, because it covers Direct3D 11 only.
 
 The target is `x86_64-pc-windows-gnullvm`, not `x86_64-pc-windows-gnu`: on `windows-gnu` Rust keeps its thread-locals in OS TLS slots, and WinMac's loader only saves and restores static TLS, so std aborts when a thread starts. Homebrew has no llvm-mingw, so `tools/macos/build/gnullvm-cc.sh` links with Homebrew clang and lld against Homebrew's mingw-w64 runtime.
@@ -42,8 +42,8 @@ Every launcher ends in `tools/macos/build/winmac.sh`, which takes `winmac.exe`'s
 
 ### The launchers
 
-- `tools/macos/play-main-mac.sh <exe> [winmac arguments]` sets the launcher's defaults and runs `winmac.sh run`. Each default has a comment in the script saying what it does and what it measured; any switch you set before running it wins. With `WINMAC_GPU=metal` it also sets the native Metal defaults and reads the lighting mode `RAYS` asks for: `tools/macos/rays.sh` (hardware ray tracing with `RAYS=1` or custom tracing replacements), `tools/macos/rays-compute.sh` with `RAYS=compute` (the title's own ray programs and eight bundled compute helpers), or neither with `RAYS=0` (the default without custom tracing replacements).
-- `tools/macos/repro-native.sh <exe>` sets `WINMAC_GPU=metal`, the bridge built by `tools/macos/metal-bridge/metal-bridge.sh` into `target/metal`, and the Series S profile (`WINMAC_CONSOLE=series-x` for Series X), then calls `play-main-mac.sh`.
+- `tools/macos/play/play-main-mac.sh <exe> [winmac arguments]` sets the launcher's defaults and runs `winmac.sh run`. Each default has a comment in the script saying what it does and what it measured; any switch you set before running it wins. With `WINMAC_GPU=metal` it also sets the native Metal defaults and reads the lighting mode `RAYS` asks for: `tools/macos/play/rays.sh` (hardware ray tracing with `RAYS=1` or custom tracing replacements), `tools/macos/play/rays-compute.sh` with `RAYS=compute` (the title's own ray programs and eight bundled compute helpers), or neither with `RAYS=0` (the default without custom tracing replacements).
+- `tools/macos/play/repro-native.sh <exe>` sets `WINMAC_GPU=metal`, the bridge built by `tools/macos/metal-bridge/metal-bridge.sh` into `target/metal`, and the Series S profile (`WINMAC_CONSOLE=series-x` for Series X), then calls `play-main-mac.sh`.
 - `tools/macos/bench-native.sh` and `tools/macos/score-bench/score-bench.sh` time a run; see [REPRODUCE.md](REPRODUCE.md).
 
 [tuning.md](tuning.md) says which launcher to pick and what each setting trades.
@@ -185,7 +185,7 @@ Build both halves of the bridge together (ABI 33). With the controller paired in
 
 ```bash
 sh tools/macos/metal-bridge/metal-bridge.sh target/metal /opt/homebrew/bin/x86_64-w64-mingw32-gcc
-WINMAC_DUALSENSE=1 tools/macos/repro-native.sh "$GAME"
+WINMAC_DUALSENSE=1 tools/macos/play/repro-native.sh "$GAME"
 ```
 
 The first DualSense reported by Apple GameController takes slot zero. While it is connected all XInput
@@ -258,7 +258,7 @@ game signal. This option has no effect over Bluetooth.
 Rebuild the Metal bridge, then opt in for one launch with
 
 ```bash
-WINMAC_DUALSENSE=1 WINMAC_DUALSENSE_NOTCH=1 WINMAC_DUALSENSE_TRACE=1 tools/macos/repro-native.sh "$GAME"
+WINMAC_DUALSENSE=1 WINMAC_DUALSENSE_NOTCH=1 WINMAC_DUALSENSE_TRACE=1 tools/macos/play/repro-native.sh "$GAME"
 ```
 
 This experiment requires native pad input and feedback. At load time WinMac checks
@@ -403,7 +403,7 @@ if your setup needs the XInput workaround.
 ```bash
 WINMAC_DUALSENSE=1 WINMAC_DUALSENSE_NOTCH=1 WINMAC_DUALSENSE_BRAKE=1 \
 WINMAC_DUALSENSE_EFFECTS=1 WINMAC_DUALSENSE_MAP=1 WINMAC_DUALSENSE_AUDIO=1 \
-WINMAC_DUALSENSE_TRACE=1 WINMAC_PROMPTS=auto tools/macos/repro-native.sh "$GAME"
+WINMAC_DUALSENSE_TRACE=1 WINMAC_PROMPTS=auto tools/macos/play/repro-native.sh "$GAME"
 ```
 
 **Effects and lights.** With the vehicle observer, `WINMAC_DUALSENSE_EFFECTS=1`
@@ -723,7 +723,7 @@ lines report `pad`, `low_water` and `limit` in frames, cumulative client `starts
 and `dry` episodes observed when padding hits zero. The latter is a proxy for
 starvation, not a count of audible glitches or CoreAudio underruns.
 
-**Reading a stuttering run.** Start with `WINMAC_AUDIO_DIAG=1` and keep the log (`tools/macos/play-logged.sh`, or "keep log" in the app):
+**Reading a stuttering run.** Start with `WINMAC_AUDIO_DIAG=1` and keep the log (`tools/macos/play/play-logged.sh`, or "keep log" in the app):
 
 | In the log | What it means | What to try |
 |---|---|---|
@@ -912,7 +912,7 @@ When every thread stops logging, `WINMAC_STACKS` can print nothing, not even its
 
 ## Lighting stand-ins
 
-With `RAYS=1` the launcher runs the title's own ray-traced lighting on the Mac GPU's ray-tracing hardware (`tools/macos/rays.sh`; [tuning.md](tuning.md)), and with `RAYS=compute` it runs the title's own structure builder and ray programs as translated compute (`tools/macos/rays-compute.sh`); in both the stand-ins below are off. With the default stand-ins, with `RAYS=0`, or on the D3DMetal path, where nothing builds the title's acceleration structures, rays that would light the scene never hit, and these passes stand in for the light they would have brought. The launcher sets `WINMAC_AMBIENT=estimate` with `WINMAC_AMBIENT_FLOOR=0.22`, `WINMAC_AMBIENT_SETTLE=800,12`, `WINMAC_AMBIENT_REFLECT_FLOOR=0.15` and `WINMAC_AMBIENT_SKY=0.36,0.01,0.4`, `WINMAC_ALPHA_LIGHT=0` and `WINMAC_RAY_SKIP=activate,shadow` (switch reference).
+With `RAYS=1` the launcher runs the title's own ray-traced lighting on the Mac GPU's ray-tracing hardware (`tools/macos/play/rays.sh`; [tuning.md](tuning.md)), and with `RAYS=compute` it runs the title's own structure builder and ray programs as translated compute (`tools/macos/play/rays-compute.sh`); in both the stand-ins below are off. With the default stand-ins, with `RAYS=0`, or on the D3DMetal path, where nothing builds the title's acceleration structures, rays that would light the scene never hit, and these passes stand in for the light they would have brought. The launcher sets `WINMAC_AMBIENT=estimate` with `WINMAC_AMBIENT_FLOOR=0.22`, `WINMAC_AMBIENT_SETTLE=800,12`, `WINMAC_AMBIENT_REFLECT_FLOOR=0.15` and `WINMAC_AMBIENT_SKY=0.36,0.01,0.4`, `WINMAC_ALPHA_LIGHT=0` and `WINMAC_RAY_SKIP=activate,shadow` (switch reference).
 
 All of them find the title's programs by the names in their shader containers and its images by fixed places in their tables, so they only fit this title's shader build. They change no shader translation and no cached pipeline: turning them on or off leaves both caches warm.
 
@@ -974,7 +974,7 @@ To find what the estimate costs on the GPU in a scene, `WINMAC_AMBIENT_PROBE=<n>
 
 ## Switch reference
 
-Each switch is read from the environment when the title starts. "Default" is the built-in behaviour; `tools/macos/play-main-mac.sh` sets many of these differently, and each of its lines has a comment saying why. The launcher's value is noted where it differs. Switches covered in the sections above (`WINMAC_PATCH_MASKED`, `WINMAC_FAULT_TRACKING`, `WINMAC_ALIAS_BUFFERS`, the ambient switches and others) are not repeated here unless they need more than was said there. [tuning.md](tuning.md) covers the picture, input and memory settings most people change.
+Each switch is read from the environment when the title starts. "Default" is the built-in behaviour; `tools/macos/play/play-main-mac.sh` sets many of these differently, and each of its lines has a comment saying why. The launcher's value is noted where it differs. Switches covered in the sections above (`WINMAC_PATCH_MASKED`, `WINMAC_FAULT_TRACKING`, `WINMAC_ALIAS_BUFFERS`, the ambient switches and others) are not repeated here unless they need more than was said there. [tuning.md](tuning.md) covers the picture, input and memory settings most people change.
 
 ### Memory, storage and loading
 
@@ -1010,7 +1010,7 @@ Each switch is read from the environment when the title starts. "Default" is the
 
 With on-card mips, `WINMAC_MIPS_REUSE=1` lets an in-place texture drop detail by narrowing its views. This skips the allocation and copy when retaining the finer levels costs at most 256 KiB per texture. It can raise overall memory use. Compare the mip log's `reused` count, card copies and live bytes on the same route. Off by default.
 
-The launcher's other native Metal memory defaults (`WINMAC_MIPS_ON_CARD`, `WINMAC_METAL_ALIAS_SHARE`, `WINMAC_PAGER_ARENA`, `WINMAC_METAL_TARGET_EVICT`, `WINMAC_METAL_SHADOW_SLABS` and others) are described line by line in `tools/macos/play-main-mac.sh`; residency on 16 GB Macs is measured in [metal/RESIDENCY_16GB.md](metal/RESIDENCY_16GB.md).
+The launcher's other native Metal memory defaults (`WINMAC_MIPS_ON_CARD`, `WINMAC_METAL_ALIAS_SHARE`, `WINMAC_PAGER_ARENA`, `WINMAC_METAL_TARGET_EVICT`, `WINMAC_METAL_SHADOW_SLABS` and others) are described line by line in `tools/macos/play/play-main-mac.sh`; residency on 16 GB Macs is measured in [metal/RESIDENCY_16GB.md](metal/RESIDENCY_16GB.md).
 
 `WINMAC_MIPS_DRAIN_MS=4` gives streamed mip commands a soft 4 ms CPU recording budget per frame across submissions. Unset or zero drains everything. A single operation can exceed the budget. The next frame finishes the deferred batch first, and the budget resets after 50 ms if presentation stalls. Check the cumulative deferred operation count and watch for delayed textures and higher staging memory. GPU execution and worker detiling are outside this timer.
 
@@ -1020,7 +1020,7 @@ The launcher's other native Metal memory defaults (`WINMAC_MIPS_ON_CARD`, `WINMA
 | --- | --- |
 | `WINMAC_SUBRENDER_WORKERS=<6 to 8>` | Gives the title that many recording threads for its render phases instead of its five (the build it was written for only; it turns the title's async compute off). Launcher: 8 on native Metal. On a 24 GB M5 Pro, in two interleaved pairs: 25.9 against 24.3 fps mean in the world, 60 and 75 % of the 5 s windows at 25 fps or more against 31 %. |
 | `WINMAC_FRAME_WAITS=1` | Diagnostics: counts the title's `Sleep` and wait calls by the place in the title that made them (calls, milliseconds a second, the longest, the threads), in a line every 5 s. Where a call asked for a time limit the line adds the milliseconds asked for and the longest a call ran past its limit (a late wake). It shows which of the title's threads stands waiting for which: with five recording threads, the render thread waited 38 ms of a 58 ms frame for them. |
-| `WINMAC_METAL_HITCH_MS=<n>`, `WINMAC_METAL_HITCH_STACKS=<n>` | Diagnostics for stutter: a line for every frame longer than `n` ms with what stood in it (waits for the change tracking's lock, the bridge's submit, the GPU's time, uploads, pipelines made), and with the second every thread's stack while a frame is overdue, at most that many times. With the first set, a title that stops for good also gets every thread's stack written after 5 s without a frame and again 5 s later. `tools/macos/play-logged.sh <tag>` plays with the first at 100 and keeps the log in `bench-logs/`. |
+| `WINMAC_METAL_HITCH_MS=<n>`, `WINMAC_METAL_HITCH_STACKS=<n>` | Diagnostics for stutter: a line for every frame longer than `n` ms with what stood in it (waits for the change tracking's lock, the bridge's submit, the GPU's time, uploads, pipelines made), and with the second every thread's stack while a frame is overdue, at most that many times. With the first set, a title that stops for good also gets every thread's stack written after 5 s without a frame and again 5 s later. `tools/macos/play/play-logged.sh <tag>` plays with the first at 100 and keeps the log in `bench-logs/`. |
 | `WINMAC_METAL_GPU_TIMES=1`, `=2`, `=3`, `=4` | Diagnostics for where the GPU time goes: timestamps around every compute and render encoder, printed every 5 s (totals, the five longest encoders, render passes by size, and the compute encoders summed by their first pipeline; the log's "metal: compute pipeline made" lines give each pipeline's program hash). `=2` gives each program an encoder of its own, so the sums are by program. `=3` also describes the first passes on targets 3,000 texels wide or more and says what made a clear of a large target a pass of its own. `=4` prints four whole submissions encoder by encoder, with each one's start and length on the GPU's clock and the copies encoded untimed ahead of it. Indirect dispatches are counted with their own program. At `=2` or above, `0xa8b100` through `0xa8b106` identify the ambient keep, mean, place, gather, raise, air and hold passes in order. |
 | `WINMAC_METAL_DUMP_COMPUTE=<folder>[:<hash>,...]` | Diagnostics: writes the translated container of each compute program a native Metal pipeline is made of (all, or those named by the 16 hex digits the log gives), with its root signature, as `<hash>.compute.dxil`, and what the host binds for it as `<hash>.compute.txt`. `DXC_LIB=<D3DMetal's libdxcompiler.dylib> target/dxc-d3dmetal -dumpbin <file>` disassembles one. |
 | `WINMAC_METAL_BARRIER_GROUPS=1` | Off. The title's barrier groups are read for the textures they name, so a clear waiting for its target's next pass is not run as a pass of its own at every barrier call. Halves the passes on the 3840x2160 back buffer of the menus and loading screens (0.3 ms a frame); nothing measurable in the world, where the back buffer is 1280x720. |
@@ -1064,7 +1064,7 @@ All of these are off by default and only log; they change nothing else.
 | `WINMAC_WINDOW_SECONDARY=1` | Opens the title's window on the only non-primary display. |
 | `WINMAC_WINDOW_SECONDARY=x,y` | Opens the title's window on the display that holds the desktop point `x,y`, for layouts with more than one extra display (a Sidecar iPad beside two monitors, say). |
 | `WINMAC_AUDIO_FOLLOW_DEFAULT=0` | Pins each playback stream to the output device that was the default when it started, as CrossOver's Wine does, instead of following the Mac's default output when it changes (EarPods, AirPods, speakers). See "`coreaudio-follow-default-output.patch`" and "`coreaudio-vanished-output.patch`". |
-| `WINMAC_AUDIO_PRIORITY=0` | Leaves the title's mixer and the audio decoder threads at the priority they start with. By default on native Metal (`tools/macos/play-main-mac.sh` sets `1`) the mixer goes on macOS's real-time policy and the decoders to high priority; `WINMAC_AUDIO_RT=0` keeps the mixer off the real-time policy. With other programs busy on every core of a 15-core M5 Pro the mixer made 90 to 150 of its 187.5 blocks a second without it, and 186 to 188 with it and `WINMAC_PROCESS_PRIORITY` together (either alone: 95 to 165). |
+| `WINMAC_AUDIO_PRIORITY=0` | Leaves the title's mixer and the audio decoder threads at the priority they start with. By default on native Metal (`tools/macos/play/play-main-mac.sh` sets `1`) the mixer goes on macOS's real-time policy and the decoders to high priority; `WINMAC_AUDIO_RT=0` keeps the mixer off the real-time policy. With other programs busy on every core of a 15-core M5 Pro the mixer made 90 to 150 of its 187.5 blocks a second without it, and 186 to 188 with it and `WINMAC_PROCESS_PRIORITY` together (either alone: 95 to 165). |
 | `WINMAC_PROCESS_PRIORITY=0` | Leaves the process at normal priority. By default on native Metal it runs above normal and out of the efficiency mode. No frame rate or GPU time difference was measured without other load. |
 | `WINMAC_AUDIO_CUSHION_MS=<ms>` | A reserve of 1 to 100 ms in front of CoreAudio for the title's output stream, off unless set (`coreaudio-underrun-cushion.patch` above). Needs the Wine built by `./setup.sh` with that patch. |
 | `WINMAC_SPATIAL_QUEUE=1` | Try adaptive buffering for 48 kHz static float objects. Adds latency. See Experimental adaptive output above. |

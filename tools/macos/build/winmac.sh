@@ -188,7 +188,7 @@ done
 start_prewarm_window() {
     [ "${WINMAC_PREWARM_WINDOW:-1}" != 0 ] || return 0
     _win="$ROOT/target/prewarm-window"
-    _src="$ROOT/tools/macos/prewarm-window.swift"
+    _src="$ROOT/tools/macos/play/prewarm-window.swift"
     if [ ! -x "$_win" ] || [ "$_src" -nt "$_win" ]; then
         if ! swiftc -swift-version 5 "$_src" -o "$_win.$$" || ! mv -f "$_win.$$" "$_win"; then
             echo "Progress window unavailable. Continuing in the terminal." >&2
@@ -282,7 +282,7 @@ if [ "${1:-}" = run ] && [ "${2:-}" = --execute ] && [ "${WINMAC_GPU:-}" = metal
             elif [ "$mode" = auto ] && { [ -n "${WINMAC_METAL_NO_CACHE+x}" ] || [ "${WINMAC_METAL_CACHE:-}" = 0 ]; }; then
                 echo "Skipping shader preparation with caching disabled" >&2
             elif ensure_native_prebuilder; then
-                if WINMAC_PREBUILD=1 WINMAC_PREWARM="$mode" bash tools/macos/prewarm-metal.sh "" "$NATIVE_WINMAC" "$native_pack" "$jobs"; then
+                if WINMAC_PREBUILD=1 WINMAC_PREWARM="$mode" bash tools/macos/play/prewarm-metal.sh "" "$NATIVE_WINMAC" "$native_pack" "$jobs"; then
                     [ "$mode" != only ] || exit 0
                 else
                     status=$?
@@ -291,7 +291,7 @@ if [ "${1:-}" = run ] && [ "${2:-}" = --execute ] && [ "${WINMAC_GPU:-}" = metal
                 fi
             else
                 ensure_windows_build
-                if WINMAC_PREBUILD=1 WINMAC_PREWARM="$mode" bash tools/macos/prewarm-metal.sh "$WINE" "$target_dir/$TARGET/release/winmac.exe" "$pack" "$jobs"; then
+                if WINMAC_PREBUILD=1 WINMAC_PREWARM="$mode" bash tools/macos/play/prewarm-metal.sh "$WINE" "$target_dir/$TARGET/release/winmac.exe" "$pack" "$jobs"; then
                     [ "$mode" != only ] || exit 0
                 else
                     status=$?

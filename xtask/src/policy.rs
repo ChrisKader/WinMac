@@ -190,7 +190,7 @@ pub fn check(path: &str, content: &[u8]) -> Vec<String> {
             "tools/macos/tests/single-clamp/check.swift"
                 | "tools/metal/bridge/test-dualsense/Info.plist"
         );
-    let allowed = path == "tools/macos/prewarm-window.swift"
+    let allowed = path == "tools/macos/play/prewarm-window.swift"
         || script_source
         || readme_art
         || launcher_source

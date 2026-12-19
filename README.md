@@ -63,17 +63,17 @@ Once setup finishes, choose your own game’s `.exe` under **Play**. Start with 
    The patches WinMac places in the title's code (the streaming pager, mip streaming, the recording threads, the lookup guard and others) take their offsets from tables built in for the supported build; every patch compares the bytes it replaces first, so another build is left as it is. A **title profile** (a TOML file of those offsets, `crates/winmac-core/src/profile.rs`) takes their place where it has a section, You need none to play. Name one with `title_profile` in `winmac.toml` (or `WINMAC_TITLE_PROFILE`), or put it in `<data_dir>/profiles/`; the start-up line `title profile` says whether it was found and matches your executable, and each patch's line says `from the profile` or `built in`.
 4. **Play on the native Metal backend** with the measured defaults:
    ```bash
-   tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+   tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
    ```
    Or keep a log of the session in `bench-logs/<name>.log`:
    ```bash
-   WINMAC_GAME_EXE="/path/to/<title executable>.exe" tools/macos/play-logged.sh mysession
+   WINMAC_GAME_EXE="/path/to/<title executable>.exe" tools/macos/play/play-logged.sh mysession
    ```
 5. **Wait for shader preparation.** On the first native Metal launch, WinMac translates the shader pack before starting the game automatically. This can take several minutes. Subsequent launches reuse the cache. Metal builds pipelines as you play, so new effects can still cause short pauses.
 
 Using an AI agent? Point it at [AGENTS.md](AGENTS.md): it has the setup, the run command, the defaults and what to tell you about the first run.
 
-`tools/macos/play-main-mac.sh "<title executable>"` alone runs the D3DMetal path, which has no Metal ray tracing.
+`tools/macos/play/play-main-mac.sh "<title executable>"` alone runs the D3DMetal path, which has no Metal ray tracing.
 
 ---
 
@@ -95,7 +95,7 @@ shaders and runtime variants may still need work during play.
 To prepare shaders separately, use the same graphics settings as for play.
 
 ```sh
-WINMAC_PREWARM=only tools/macos/repro-native.sh "/path/to/game.exe"
+WINMAC_PREWARM=only tools/macos/play/repro-native.sh "/path/to/game.exe"
 ```
 
 Closing the progress window leaves preparation running. `WINMAC_PREWARM_WINDOW=0`
@@ -128,13 +128,13 @@ Examples:
 
 ```bash
 # Keep 16:9 in fullscreen and windowed mode (default)
-WINMAC_METAL_ASPECT_16_9=1 tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+WINMAC_METAL_ASPECT_16_9=1 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 
 # Stretch the image to fill the entire window or screen
-WINMAC_METAL_ASPECT_16_9=0 tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+WINMAC_METAL_ASPECT_16_9=0 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 
 # A 16 GB Mac:
-WINMAC_SET=16gb tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+WINMAC_SET=16gb tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 A `WINMAC_*` variable you set before a launcher wins over the launcher's default. Every F10 change is saved at once to `settings.ini` beside your saves and is read again at the next start; an option set there (not `default`) wins over its `WINMAC_*` variable.
@@ -144,7 +144,7 @@ A `WINMAC_*` variable you set before a launcher wins over the launcher's default
 **Hardware ray tracing with balanced rendering.** Replace the example path with the executable from your own copy.
 
 ```bash
-RAYS=1 WINMAC_UPSCALER_MODE=balanced tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+RAYS=1 WINMAC_UPSCALER_MODE=balanced tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 This keeps 1920×1080 output and renders at 1120×624 internally. Fine details can look softer. Set `WINMAC_UPSCALER_MODE=quality` to restore the game’s render size.
@@ -153,11 +153,11 @@ The native Metal launchers take the lighting from `RAYS`, set in front of the co
 
 | Lighting | Command |
 |---|---|
-| **Stand-in lighting** (the default): the title's translated shaders with an even fill light in place of its rays; flat, above all at night | `tools/macos/repro-native.sh "/path/to/<title executable>.exe"` |
-| **The title's own ray-traced lighting from its own programs** (`RAYS=compute`): lamps, headlamps and windows light their surroundings, with shadows and reflections. The title's structure builder and ray programs run as translated compute. No extra files are required | `RAYS=compute tools/macos/repro-native.sh "/path/to/<title executable>.exe"` |
-| **Metal hardware ray tracing** (`RAYS=1`) translates the title's own ray programs to Metal ray queries over Metal acceleration structures. No shader files are needed. The first launch compiles shaders and may show missing effects. | `RAYS=1 tools/macos/repro-native.sh "/path/to/<title executable>.exe"` |
-| **Experimental hybrid tracing** (`RAYS=hybrid`) runs one screen-probe pass in compute and keeps the remaining hardware replacements. It pays for both structure builders. | `RAYS=hybrid tools/macos/repro-native.sh "/path/to/<title executable>.exe"` |
-| The stand-in lighting even with replacements in place | `RAYS=0 tools/macos/repro-native.sh "/path/to/<title executable>.exe"` |
+| **Stand-in lighting** (the default): the title's translated shaders with an even fill light in place of its rays; flat, above all at night | `tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` |
+| **The title's own ray-traced lighting from its own programs** (`RAYS=compute`): lamps, headlamps and windows light their surroundings, with shadows and reflections. The title's structure builder and ray programs run as translated compute. No extra files are required | `RAYS=compute tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` |
+| **Metal hardware ray tracing** (`RAYS=1`) translates the title's own ray programs to Metal ray queries over Metal acceleration structures. No shader files are needed. The first launch compiles shaders and may show missing effects. | `RAYS=1 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` |
+| **Experimental hybrid tracing** (`RAYS=hybrid`) runs one screen-probe pass in compute and keeps the remaining hardware replacements. It pays for both structure builders. | `RAYS=hybrid tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` |
+| The stand-in lighting even with replacements in place | `RAYS=0 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` |
 
 **Hardware rays.** Run `RAYS=1` on the native Metal backend. Allow shader preparation to finish before measuring. The title's ray programs trace by their own translation (`WINMAC_RAY_QUERIES`, [tuning](docs/tuning.md)); the Series S profile is covered, the Series X profile only in part. To use replacement shaders of your own, give their folder: `WINMAC_SHADERS_DIR=/path/to/folder`, then run `tools/macos/build/winmac.sh --version` to compile them ([format](shaders/replace/README.md)). A folder given also selects hardware rays without `RAYS=1`.
 
@@ -165,7 +165,7 @@ The native Metal launchers take the lighting from `RAYS`, set in front of the co
 
 ```bash
 tools/macos/build/winmac.sh --version
-RAYS=compute tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+RAYS=compute tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 The build compiles the included sources locally. Set `WINMAC_COMPUTE_PACK=0` to compare with the translated shaders. An explicit `WINMAC_SHADER_REPLACE` list takes precedence. Both runs use `WINMAC_BVH_BRANCH=3` by default. Set it to `2` to restore the previous box test. See [tuning](docs/tuning.md) for profiling instructions.
@@ -175,7 +175,7 @@ In one nighttime comparison on a 24 GB M5 Pro at 1920×1080 output with frame ge
 To keep a log in `bench-logs/<name>.log`, the same `RAYS` goes in front of `play-logged.sh`:
 
 ```bash
-RAYS=compute WINMAC_GAME_EXE="/path/to/<title executable>.exe" tools/macos/play-logged.sh compute1
+RAYS=compute WINMAC_GAME_EXE="/path/to/<title executable>.exe" tools/macos/play/play-logged.sh compute1
 ```
 
 **Default resolution.** Series S outputs 1920×1080. On the supported build, the Mac launchers default to [Balanced (58%)](docs/tuning.md#balanced-rendering) in every lighting mode. At 1080p, MetalFX temporal scales 1120×624 up to the output size. Choose Quality for 1280×720 internal rendering. Other executable builds keep their original render size.
@@ -185,7 +185,7 @@ RAYS=compute WINMAC_GAME_EXE="/path/to/<title executable>.exe" tools/macos/play-
 `WINMAC_OUTPUT=<width>x<height>` sets another output size, one of the title's display modes (1280x720, 1664x936 or 1920x1080 on the Series S profile), and the render size follows it (736×416 at 1280×720 with Balanced). It changes the title's code at load, at places built in for the supported build or named by a title profile's `[resolution]` ([docs/tuning.md](docs/tuning.md#output-size-winmac_output)); every place is compared first, so another build keeps its own size (`resolution not applied`). The first starts at a new size translate shaders again (here about 4,200 programs over two starts; the first of them stopped by itself once, the title's own hang check, so start it again).
 
 ```bash
-RAYS=compute WINMAC_OUTPUT=1280x720 tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+RAYS=compute WINMAC_OUTPUT=1280x720 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
 ```
 
 Frame generation is the F10 menu's row (MetalFX, macOS 26 or newer); with that row at `default`, `WINMAC_METALFX_FG=0` turns it off.
@@ -198,11 +198,11 @@ On **Play → Lighting**, choose **No rays** for the highest expected frame rate
 
 | You want | Use | Output (rendered) | Measured |
 |---|---|---|---|
-| **Balanced hardware rays at 1080p** | `RAYS=1 WINMAC_UPSCALER_MODE=balanced tools/macos/repro-native.sh "/path/to/<title executable>.exe"` | 1920×1080 (1120×624) | — |
-| **Highest measured ray-traced FPS at 720p output** | `RAYS=compute WINMAC_OUTPUT=1280x720 WINMAC_UPSCALER_MODE=quality tools/macos/repro-native.sh "/path/to/<title executable>.exe"` | 1280x720 (853x480) | 24.5 fps (lowest 5 s window 24.1), GPU 40 ms a frame |
-| **Ray-traced lighting, sharper**: `RAYS=compute` at the title's size | `RAYS=compute WINMAC_UPSCALER_MODE=quality tools/macos/repro-native.sh "/path/to/<title executable>.exe"` | 1920x1080 (1280x720) | 18.5 fps (lowest 16.2), GPU 53 ms |
-| **Higher resolution and frame rate, no ray tracing**: the title's size + the stand-in lighting | `WINMAC_UPSCALER_MODE=quality tools/macos/repro-native.sh "/path/to/<title executable>.exe"` | 1920x1080 (1280x720) | 22.7 fps (lowest 21.0), GPU 42 ms |
-| Metal hardware ray tracing | `RAYS=1 WINMAC_UPSCALER_MODE=quality tools/macos/repro-native.sh "/path/to/<title executable>.exe"` | 1920x1080 (1280x720) | — |
+| **Balanced hardware rays at 1080p** | `RAYS=1 WINMAC_UPSCALER_MODE=balanced tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` | 1920×1080 (1120×624) | — |
+| **Highest measured ray-traced FPS at 720p output** | `RAYS=compute WINMAC_OUTPUT=1280x720 WINMAC_UPSCALER_MODE=quality tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` | 1280x720 (853x480) | 24.5 fps (lowest 5 s window 24.1), GPU 40 ms a frame |
+| **Ray-traced lighting, sharper**: `RAYS=compute` at the title's size | `RAYS=compute WINMAC_UPSCALER_MODE=quality tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` | 1920x1080 (1280x720) | 18.5 fps (lowest 16.2), GPU 53 ms |
+| **Higher resolution and frame rate, no ray tracing**: the title's size + the stand-in lighting | `WINMAC_UPSCALER_MODE=quality tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` | 1920x1080 (1280x720) | 22.7 fps (lowest 21.0), GPU 42 ms |
+| Metal hardware ray tracing | `RAYS=1 WINMAC_UPSCALER_MODE=quality tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"` | 1920x1080 (1280x720) | — |
 
 Frame generation (on by default, macOS 26) doubles the frames shown in every mode. The compute and stand-in measurements used a 24 GB M5 Pro, a stationary nighttime scene and frame generation off. They cover seconds 70–105 across three runs each at 1920×1080 and two warm runs at 1280×720. `RAYS=compute` is not yet tried driving, by day, indoors, in long sessions, with the Series X profile or measured with frame generation on.
 
@@ -233,7 +233,7 @@ If you stay on v0.1.10, turn that sharing off. It uses about 1 GiB more GPU memo
 - **Command line:** put `WINMAC_METAL_ALIAS_SHARE=0` in front of the launcher:
 
   ```bash
-  WINMAC_METAL_ALIAS_SHARE=0 tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+  WINMAC_METAL_ALIAS_SHARE=0 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
   ```
 
 Take the switch out again once you have updated.
@@ -248,7 +248,7 @@ On some Macs (reported on M3 Max and M4 Max), far trees, forests and buildings v
 - **Command line:** put `WINMAC_WAIT_FOR_CULL=1` in front of the launcher:
 
   ```bash
-  WINMAC_WAIT_FOR_CULL=1 tools/macos/repro-native.sh "/path/to/<title executable>.exe"
+  WINMAC_WAIT_FOR_CULL=1 tools/macos/play/repro-native.sh "/path/to/<title executable>.exe"
   ```
 
 - **v0.1.8 and older**, which do not have that switch: use `WINMAC_DRAIN_BEFORE=4fb41636` in the same place. It does the same thing.
@@ -312,19 +312,19 @@ The first line, `title profile`, says which profile was read and whether its BLA
 
 | What | Command |
 |---|---|
-| The defaults: stand-in lighting, the title's size | `tools/macos/repro-native.sh "$GAME"` |
-| Balanced hardware ray tracing | `RAYS=1 WINMAC_UPSCALER_MODE=balanced tools/macos/repro-native.sh "$GAME"` |
-| Ray-traced lighting from the title's own programs | `RAYS=compute tools/macos/repro-native.sh "$GAME"` |
-| The same at 1280x720 output (the fastest ray-traced setup) | `RAYS=compute WINMAC_OUTPUT=1280x720 tools/macos/repro-native.sh "$GAME"` |
-| With your title profile in place of the built-in tables | `WINMAC_TITLE_PROFILE="/path/to/profile.toml" tools/macos/repro-native.sh "$GAME"` |
-| With the built-in tables only (a profile in `<data_dir>/profiles/` ignored) | `WINMAC_TITLE_PROFILE=0 tools/macos/repro-native.sh "$GAME"` |
+| The defaults: stand-in lighting, the title's size | `tools/macos/play/repro-native.sh "$GAME"` |
+| Balanced hardware ray tracing | `RAYS=1 WINMAC_UPSCALER_MODE=balanced tools/macos/play/repro-native.sh "$GAME"` |
+| Ray-traced lighting from the title's own programs | `RAYS=compute tools/macos/play/repro-native.sh "$GAME"` |
+| The same at 1280x720 output (the fastest ray-traced setup) | `RAYS=compute WINMAC_OUTPUT=1280x720 tools/macos/play/repro-native.sh "$GAME"` |
+| With your title profile in place of the built-in tables | `WINMAC_TITLE_PROFILE="/path/to/profile.toml" tools/macos/play/repro-native.sh "$GAME"` |
+| With the built-in tables only (a profile in `<data_dir>/profiles/` ignored) | `WINMAC_TITLE_PROFILE=0 tools/macos/play/repro-native.sh "$GAME"` |
 
 A new output size or lighting mode may trigger shader preparation before play.
 
 **4. A logged run and its score.** The run's log goes to `bench-logs/<name>.log` (git-ignored); the score is the frame rate of its 5-second windows (minimum, low percentiles, median, mean, and the share at 20, 25 and 30 fps), and the start-up lines say which patch was placed and from where.
 
 ```bash
-WINMAC_GAME_EXE="$GAME" tools/macos/play-logged.sh mytest
+WINMAC_GAME_EXE="$GAME" tools/macos/play/play-logged.sh mytest
 ```
 ```bash
 tools/macos/score-bench/score-bench.sh bench-logs/mytest.log
@@ -336,10 +336,10 @@ grep -E "^(title profile|shader names|hang watchdog|heap reports|lookup guard|ma
 **5. An A/B of two settings**, for example your profile against the built-in tables, or the two ray-traced setups. Stand still (or drive the same street in the same vehicle) in both, with nothing else running on the Mac:
 
 ```bash
-WINMAC_TITLE_PROFILE="/path/to/profile.toml" WINMAC_GAME_EXE="$GAME" tools/macos/play-logged.sh ab-profile
+WINMAC_TITLE_PROFILE="/path/to/profile.toml" WINMAC_GAME_EXE="$GAME" tools/macos/play/play-logged.sh ab-profile
 ```
 ```bash
-WINMAC_TITLE_PROFILE=0 WINMAC_GAME_EXE="$GAME" tools/macos/play-logged.sh ab-builtin
+WINMAC_TITLE_PROFILE=0 WINMAC_GAME_EXE="$GAME" tools/macos/play/play-logged.sh ab-builtin
 ```
 ```bash
 tools/macos/score-bench/score-bench.sh bench-logs/ab-profile.log bench-logs/ab-builtin.log

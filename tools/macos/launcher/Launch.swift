@@ -514,7 +514,7 @@ struct Settings: Codable {
         return result
     }
 
-    var arguments: [String] { ["tools/macos/repro-native.sh", exe] }
+    var arguments: [String] { ["tools/macos/play/repro-native.sh", exe] }
 
     var command: String {
         func quote(_ s: String) -> String { "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'" }

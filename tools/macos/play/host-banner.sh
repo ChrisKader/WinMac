@@ -6,7 +6,7 @@ set -u
 
 repo="${1:-}"
 if [ -z "$repo" ]; then
-    repo=$(cd "$(dirname "$0")/../.." 2>/dev/null && pwd || true)
+    repo=$(cd "$(dirname "$0")/../../.." 2>/dev/null && pwd || true)
 fi
 
 version=

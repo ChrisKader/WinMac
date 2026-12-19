@@ -10,7 +10,7 @@
 set -eu
 ROOT="${0:A:h}"
 cd "$ROOT"
-[[ -f $ROOT/tools/macos/host-banner.sh ]] && sh "$ROOT/tools/macos/host-banner.sh" "$ROOT" >&2 || true
+[[ -f $ROOT/tools/macos/play/host-banner.sh ]] && sh "$ROOT/tools/macos/play/host-banner.sh" "$ROOT" >&2 || true
 say() { print -P "%F{cyan}==>%f $*"; }
 die() { print -P "%F{red}error:%f $*" >&2; exit 1; }
 
@@ -197,6 +197,6 @@ print "Put your own copy of the game in a folder outside this repository, set ga
 print "check it with"
 print "  tools/macos/build/winmac.sh config"
 print "and start it on the native Metal backend with:"
-print "  tools/macos/repro-native.sh \"/path/to/<the game's executable>.exe\""
+print "  tools/macos/play/repro-native.sh \"/path/to/<the game's executable>.exe\""
 print "The first start translates every shader (10 minutes or more, slow, some things missing such as water)."
 print "Quit once the counter's 'Shaders N left' reaches 0 and start again: later starts use the cache."

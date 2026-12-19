@@ -5,12 +5,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 cd "$(dirname "$0")/../../../.."
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-cp tools/macos/play-main-mac.sh "$dir/"
-mkdir "$dir/build"
+mkdir "$dir/build" "$dir/play"
+cp tools/macos/play/play-main-mac.sh "$dir/play/"
 cat "$here/stubs/winmac.sh" > "$dir/build/winmac.sh"
 chmod +x "$dir/build/winmac.sh"
 launch() {
-    env -i PATH="$PATH" WINMAC_GPU=metal RAYS=0 "$@" sh "$dir/play-main-mac.sh" test.exe
+    env -i PATH="$PATH" WINMAC_GPU=metal RAYS=0 "$@" sh "$dir/play/play-main-mac.sh" test.exe
 }
 test "$(launch)" = '1//1/'
 test "$(launch WINMAC_METALFX_FG=0)" = '0/1/1/'

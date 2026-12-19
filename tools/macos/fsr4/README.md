@@ -69,7 +69,7 @@ runs and no subprocess is started from the game.
 ## Running the game with it
 
 ```sh
-WINMAC_FSR4=1 tools/macos/repro-native.sh "/path/to/<the game's executable>.exe"
+WINMAC_FSR4=1 tools/macos/play/repro-native.sh "/path/to/<the game's executable>.exe"
 ```
 
 `repro-native.sh` picks `target/metal-fsr4` when `WINMAC_FSR4` is `1` or `412`

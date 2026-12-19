@@ -1187,7 +1187,7 @@ static void mfx_fg_init_once(void)
             fprintf(stderr, "winmac_metal: WINMAC_METALFX_FG=1 requested but MTLFXFrameInterpolator is unavailable on this OS/GPU; falling back\n");
         }
     } else {
-        fprintf(stderr, "winmac_metal: frame generation not asked for (WINMAC_METALFX_FG is %s; tools/macos/repro-native.sh and play-logged.sh set it to 1)\n",
+        fprintf(stderr, "winmac_metal: frame generation not asked for (WINMAC_METALFX_FG is %s; tools/macos/play/repro-native.sh and play-logged.sh set it to 1)\n",
                 fg && fg[0] ? fg : "unset");
     }
 }

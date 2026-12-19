@@ -6,7 +6,7 @@ How WinMac is worked on. Mac details are in [docs/macos.md](docs/macos.md); the 
 
 - **Assets:** no game files and no Apple SDK files in the tree ([docs/asset-policy.md](docs/asset-policy.md)). `cargo xtask policy` checks it; `cargo xtask install-hooks` runs it before every commit.
 - **One fix per commit.** Mac-only changes start with `mac:`.
-- **New behaviour goes behind a `WINMAC_*` switch.** The code's default is off; once a switch is measured with no cost it is turned on in `tools/macos/play-main-mac.sh`, where `<SWITCH>=0` still turns it off. Mac-only changes stay in their own files or functions where possible.
+- **New behaviour goes behind a `WINMAC_*` switch.** The code's default is off; once a switch is measured with no cost it is turned on in `tools/macos/play/play-main-mac.sh`, where `<SWITCH>=0` still turns it off. Mac-only changes stay in their own files or functions where possible.
 - **Build from source only.** Never run prebuilt binaries from elsewhere.
 - **No whole-crate `cargo fmt`.** Write new code in the surrounding style (lines up to about 115 wide).
 
