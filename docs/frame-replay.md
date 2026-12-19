@@ -131,7 +131,7 @@ be at most 4096 and the area at most 4,194,304 pixels. Extra encoder
 boundaries and GPU readbacks affect timing. Replay checks the snapshot
 kernel only and does not run the MetalFX interpolator.
 
-Run `tools/macos/tests/frame-replay.sh` on a compatible Mac with Python 3
+Run `tools/macos/tests/frame-replay/frame-replay.sh` on a compatible Mac with Python 3
 to check fixture generation, replay, reference mismatches and invalid inputs.
 
 ## Matrix multiplication
@@ -193,7 +193,7 @@ when the shader comes from a cache.
 
 `tools/macos/tests/matmul-dispatch/matmul-dispatch.sh` checks dispatch boundaries with a
 mock encoder. Set `WINMAC_TEST_MATMUL_CACHE` to the verified cache path
-to include the optional converter checks in `tools/macos/tests/frame-replay.sh`.
+to include the optional converter checks in `tools/macos/tests/frame-replay/frame-replay.sh`.
 Keep samples, cache files, binaries, traces and reports outside the repository.
 
 ## Density shadow blur
@@ -235,7 +235,7 @@ requested path. Only the live bridge pauses repeated extent failures.
 
 Set `WINMAC_TEST_SHADOW_CACHE` to the absolute shader cache directory
 containing the `f0` and `d3` subdirectories to run the optional comparisons
-in `tools/macos/tests/frame-replay.sh`.
+in `tools/macos/tests/frame-replay/frame-replay.sh`.
 
 ## Shadow mask dispatch coverage
 
@@ -267,7 +267,7 @@ Effective screen dimensions are zero so the shader exits before lighting.
 The results cover dispatch and early exits only. They cannot establish final
 shadow quality or game performance. To run the optional regression cases,
 set `WINMAC_TEST_MASK_CACHE` to the absolute cache directory containing
-the `97` and `26` subdirectories and run `tools/macos/tests/frame-replay.sh`.
+the `97` and `26` subdirectories and run `tools/macos/tests/frame-replay/frame-replay.sh`.
 
 ## HairOnly SIMD exchange
 

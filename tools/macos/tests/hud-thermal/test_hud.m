@@ -1,40 +1,3 @@
-#!/bin/sh
-# Verifies HEAT 0-4 glyph encoding, thermal pressure helper, Row 1 width budget,
-# and live Metal shader compilation of PRESENT_SOURCE in tools/metal/bridge/layer-hud.h.
-set -eu
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-HUD="$ROOT/tools/metal/bridge/layer-hud.h"
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/hud-thermal-test.XXXXXX")"
-trap 'rm -rf "$TMP"' EXIT
-
-# Extract PRESENT_SOURCE, hud_char_code, hud_thermal_name, and hud_read_thermal_level
-# directly from tools/metal/bridge/layer-hud.h so the test exercises the real source.
-python3 - "$HUD" "$TMP/hud_extract.h" <<'PYEOF'
-import sys
-
-src = open(sys.argv[1], "r", encoding="utf-8").read()
-
-def extract(start_marker, end_marker, include_end=True):
-    i = src.index(start_marker)
-    j = src.index(end_marker, i)
-    return src[i:j + (len(end_marker) if include_end else 0)]
-
-present_src = extract("static NSString *const PRESENT_SOURCE =", '    "}\\n";')
-char_code = extract("static uint8_t hud_char_code(char ch)", "\n}\n")
-thermal_helpers = extract("static const char *hud_thermal_name(int level)", "\n// The counter of a real frame.", include_end=False)
-
-with open(sys.argv[2], "w", encoding="utf-8") as out:
-    out.write("#import <Foundation/Foundation.h>\n")
-    out.write("#import <Metal/Metal.h>\n")
-    out.write("#include <notify.h>\n")
-    out.write("#include <stdio.h>\n")
-    out.write("#include <string.h>\n\n")
-    out.write(present_src + "\n\n")
-    out.write(char_code + "\n\n")
-    out.write(thermal_helpers + "\n")
-PYEOF
-
-cat > "$TMP/test_hud.m" <<'OBJC'
 #include "hud_extract.h"
 
 static void check(int cond, const char *msg)
@@ -100,7 +63,3 @@ int main(void)
     }
     return 0;
 }
-OBJC
-
-clang -fobjc-arc -Wall -Wextra -Werror -I"$TMP" "$TMP/test_hud.m" -framework Foundation -framework Metal -o "$TMP/test_hud"
-"$TMP/test_hud"
