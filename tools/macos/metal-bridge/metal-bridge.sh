@@ -57,7 +57,7 @@ if [ "${WINMAC_BUILD_FSR4:-0}" = 1 ]; then
     # The optional FSR bridge replaces the whole Metal library. Include
     # the same opt-in speaker path so changing upscalers keeps wired audio.
     usb_flags="$usb_flags -DWM_USB_SPEAKER"
-    fsr_src="$here/../fsr4"
+    fsr_src="$here/../fsr4/build"
     fsr_dir="$out/fsr4"
     mkdir -p "$fsr_dir"
     sh "$fsr_src/build.sh" "${WINMAC_FSR4_ROOT:-$HOME/Library/Application Support/fsr4-native-macos}" "$fsr_dir/winmac_fsr4.o"

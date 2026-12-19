@@ -11,7 +11,7 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 # capture code are compiled into the same library as the upscaler adapter.
 fsr_stale() {
     local input
-    for input in "$REPO/tools/macos/metal-bridge"/* "$REPO/tools/macos/fsr4/build.sh" \
+    for input in "$REPO/tools/macos/metal-bridge"/* "$REPO/tools/macos/fsr4/build"/* \
                  "$REPO/tools/metal/bridge"/dualsense*.m "$REPO/tools/metal/bridge"/*.h \
                  "$REPO/tools/metal/bridge/msc-worker.c" \
                  "$REPO/tools/metal/fg-projection/projected.h" "$REPO/tools/metal/frame-replay"/*capture.h; do
