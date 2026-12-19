@@ -6,8 +6,9 @@ cd "$(dirname "$0")/../../../.."
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 cp tools/macos/play-main-mac.sh "$dir/"
-cat "$here/stubs/winmac.sh" > "$dir/winmac.sh"
-chmod +x "$dir/winmac.sh"
+mkdir "$dir/build"
+cat "$here/stubs/winmac.sh" > "$dir/build/winmac.sh"
+chmod +x "$dir/build/winmac.sh"
 launch() {
     env -i PATH="$PATH" WINMAC_GPU=metal RAYS=0 "$@" sh "$dir/play-main-mac.sh" test.exe
 }

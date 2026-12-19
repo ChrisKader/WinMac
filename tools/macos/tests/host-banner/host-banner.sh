@@ -8,7 +8,7 @@ trap 'rm -rf "$fixture"' EXIT
 
 # 1. Release-style fixture (Cargo.toml only, no .git) under a minimal PATH.
 rel="$fixture/release"
-mkdir -p "$rel/tools/macos"
+mkdir -p "$rel/tools/macos/build"
 cp "$root/tools/macos/host-banner.sh" "$rel/tools/macos/"
 cat "$here/release-manifest.toml" > "$rel/Cargo.toml"
 line=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$rel/tools/macos/host-banner.sh" "$rel")
@@ -43,8 +43,8 @@ esac
 # 4. Failing play-main-mac.sh launch (mimicking an early Wine failure): banner is line 1 on stderr,
 #    before selected lighting and before the Wine error, and stdout stays empty.
 cp "$root/tools/macos/play-main-mac.sh" "$rel/tools/macos/"
-cat "$here/stubs/winmac.sh" > "$rel/tools/macos/winmac.sh"
-chmod +x "$rel/tools/macos/winmac.sh"
+cat "$here/stubs/winmac.sh" > "$rel/tools/macos/build/winmac.sh"
+chmod +x "$rel/tools/macos/build/winmac.sh"
 if env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin WINMAC_GPU=metal RAYS=0 sh "$rel/tools/macos/play-main-mac.sh" test.exe >"$fixture/out" 2>"$fixture/err"; then
     echo "Expected failing stub winmac.sh to exit non-zero" >&2
     exit 1

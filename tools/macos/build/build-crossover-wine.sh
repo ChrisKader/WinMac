@@ -4,22 +4,22 @@
 # made for this Wine, and its memory APIs are new enough for WinMac.
 #
 # DEPS names an x86_64 prefix with FreeType, GnuTLS and SDL2, as
-# tools/macos/build-deps.sh builds it.
+# tools/macos/build/build-deps.sh builds it.
 #
 # The patches in tools/macos/patches are applied to the source. A Wine that
 # is already installed gets its server, ntdll, HID bus and CoreAudio driver
 # rebuilt, and
-#   tools/macos/build-crossover-wine.sh --stamp
+#   tools/macos/build/build-crossover-wine.sh --stamp
 # prints the patch/SDL2 stamp that setup.sh compares with the install's.
 set -eu
 VERSION="${CROSSOVER_VERSION:-26.3.0}"
-ROOT="${0:A:h:h:h}"
-PATCHES=("${0:A:h}"/patches/*.patch(N))
+ROOT="${0:A:h:h:h:h}"
+PATCHES=("${0:A:h:h}"/patches/*.patch(N))
 # Off by default: WINMAC_WINE_XBOX_BLE=1 adds winebus's Xbox One S / Elite 2
 # Bluetooth LE product IDs (0x0b20, 0x0b22), for a pad that connects but gives
 # the game no input. It changes the stamp, so setup.sh rebuilds winebus; a Wine
 # source tree already patched with it needs `rm -rf target/crossover` to drop it.
-[[ ${WINMAC_WINE_XBOX_BLE:-0} == 1 ]] && PATCHES+=("${0:A:h}"/patches-optional/winebus-xbox-ble.patch)
+[[ ${WINMAC_WINE_XBOX_BLE:-0} == 1 ]] && PATCHES+=("${0:A:h:h}"/patches-optional/winebus-xbox-ble.patch)
 # Include SDL2 so setup.sh upgrades Wine installs built without it.
 stamp() { { cat "${PATCHES[@]}" /dev/null; print 'with SDL2'; } | shasum -a 256 | cut -c1-64; }
 if [[ ${1-} == --stamp ]]; then stamp; exit 0; fi
@@ -48,7 +48,7 @@ if [[ ! -f $DEPS/.relinked || ! -f $DEPS/lib/libSDL2-2.0.0.dylib ]]; then
   done
   touch "$DEPS/.relinked"
 fi
-[[ -f $DEPS/lib/libSDL2-2.0.0.dylib ]] || { echo "$DEPS_REAL has no SDL2: build it with tools/macos/build-deps.sh" >&2; exit 1; }
+[[ -f $DEPS/lib/libSDL2-2.0.0.dylib ]] || { echo "$DEPS_REAL has no SDL2: build it with tools/macos/build/build-deps.sh" >&2; exit 1; }
 WORK="$ALIAS/target/crossover"
 OBJ="$WORK/build"
 PREFIX="$ALIAS/target/wine-cx"

@@ -9,13 +9,13 @@ fail() { print -u2 -- "$*"; exit 1; }
 
 prepare() {
   local fixture="$tmp/$1"
-  mkdir -p "$fixture/tools/macos" "$fixture/bin"
+  mkdir -p "$fixture/tools/macos/build" "$fixture/bin"
   # Isolate the shared cache and native wrappers from every real checkout.
   sed 's|ALIAS="$HOME/Library/Caches/winmac-macos"|ALIAS="$CONTROLLER_TEST_CACHE"|' \
-    "$ROOT/tools/macos/build-crossover-wine.sh" > "$fixture/tools/macos/build-crossover-wine.sh"
-  grep -q 'ALIAS="$CONTROLLER_TEST_CACHE"' "$fixture/tools/macos/build-crossover-wine.sh" \
+    "$ROOT/tools/macos/build/build-crossover-wine.sh" > "$fixture/tools/macos/build/build-crossover-wine.sh"
+  grep -q 'ALIAS="$CONTROLLER_TEST_CACHE"' "$fixture/tools/macos/build/build-crossover-wine.sh" \
     || fail "test cache isolation did not apply"
-  print 'NATIVE_TOOLS="$CONTROLLER_TEST_BIN"' > "$fixture/tools/macos/native-build-tools.sh"
+  print 'NATIVE_TOOLS="$CONTROLLER_TEST_BIN"' > "$fixture/tools/macos/build/native-build-tools.sh"
   local prefix="$fixture/target/wine-cx" obj="$fixture/target/crossover/build"
   local src="$fixture/target/crossover/sources/wine"
   mkdir -p "$src/dlls/win32u" "$obj/include" "$prefix/bin" \
@@ -41,7 +41,7 @@ run_build() {
   CONTROLLER_TEST_CACHE="$fixture/cache" CONTROLLER_TEST_BIN="$fixture/bin" \
     CONTROLLER_TEST_NO_SDL="${2:-0}" DEPS="$fixture/target/deps" \
     PATH="$fixture/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
-    zsh "$fixture/tools/macos/build-crossover-wine.sh" > "$fixture/log" 2>&1
+    zsh "$fixture/tools/macos/build/build-crossover-wine.sh" > "$fixture/log" 2>&1
 }
 
 prepare upgrade
@@ -57,7 +57,7 @@ args="$tmp/upgrade/target/crossover/build/configure.args"
 ! grep -q -- '--without-sdl' "$args" || fail "SDL disabled"
 grep -q '^SDL2_LIBS=' "$args" || fail "SDL library flags missing"
 [[ -f $prefix/.winmac-patches ]] || fail "successful upgrade not stamped"
-expected_stamp="$(zsh "$tmp/upgrade/tools/macos/build-crossover-wine.sh" --stamp)"
+expected_stamp="$(zsh "$tmp/upgrade/tools/macos/build/build-crossover-wine.sh" --stamp)"
 [[ "$(< "$prefix/.winmac-patches")" == "$expected_stamp" ]] || fail "successful upgrade kept the previous stamp"
 
 prepare missing-sdl

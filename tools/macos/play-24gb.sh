@@ -47,7 +47,7 @@ if [ "$mode" = warmup ]; then
     env_file=$(mktemp "${TMPDIR:-/tmp}/winmac-play-env.XXXXXX")
     sed '$d' "$root/tools/macos/play-main-mac.sh" | sed 's/^exe="\$1"; shift$/exe=x/; s/^\[ -n "\$1" \].*$//' > "$env_file"
     . "$env_file"; rm -f "$env_file"
-    exec "$root/tools/macos/winmac.sh" translate --cache --pipelines "$wine_game"
+    exec "$root/tools/macos/build/winmac.sh" translate --cache --pipelines "$wine_game"
 fi
 # WINMAC_SERIES_S=1: the title sees an Xbox Series S (its lighter settings), with
 # the ray-traced passes left out unless WINMAC_RAY_SKIP says otherwise.

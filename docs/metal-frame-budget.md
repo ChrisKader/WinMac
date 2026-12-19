@@ -36,7 +36,7 @@ bridge installed, run the same series with FG set to 0 or 1. Keep FG
 constant within a series.
 
 ```sh
-tools/macos/winmac.sh --version
+tools/macos/build/winmac.sh --version
 FG=1
 for trial in a1 b1 b2 a2
 do

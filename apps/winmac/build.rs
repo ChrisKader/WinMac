@@ -13,7 +13,7 @@
 //!
 //! Mac: the compiler is the helper DXC `WINMAC_HELPER_DXC` names
 //! (`tools/macos/dxc-d3dmetal/dxc-d3dmetal.sh`, over D3DMetal's `libdxcompiler`, which
-//! `DXC_LIB` names; `tools/macos/winmac.sh` sets both). Without it nothing
+//! `DXC_LIB` names; `tools/macos/build/winmac.sh` sets both). Without it nothing
 //! is compiled, as `crates/winmac-gpu/build.rs` leaves its helper shaders
 //! out, and `WINMAC_SHADER_REPLACE` then finds no folder. Flags: `-T
 //! cs_6_6` (or `ps_6_6`, `vs_6_6`, `ms_6_6`), `-E main`, `-HV 2021`, `-O3`

@@ -38,7 +38,7 @@ Then point WinMac at the game: `setup.sh` copies `winmac.example.toml` to `winma
 user's game folder and check it:
 
 ```bash
-tools/macos/winmac.sh config
+tools/macos/build/winmac.sh config
 ```
 
 ## Known issues and fixes: tell the user what applies to their Mac
@@ -130,7 +130,7 @@ To quit: the game's own menu, or close the window. If it hangs:
 
 ## If you change the code
 
-- Build: `tools/macos/winmac.sh --version` (it sets the compiler variables the build needs). After any change in
+- Build: `tools/macos/build/winmac.sh --version` (it sets the compiler variables the build needs). After any change in
   `tools/macos/metal-bridge/` (the build script and the bridge's sources), build the bridge again:
   `sh tools/macos/metal-bridge/metal-bridge.sh target/metal "$(brew --prefix)/bin/x86_64-w64-mingw32-gcc"`.
 - Do not run `cargo fmt` on whole crates: the tree is not rustfmt-clean and it would rewrite hundreds of files.

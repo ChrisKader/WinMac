@@ -1,11 +1,11 @@
 #!/bin/sh
 # Builds WinMac for Windows (gnullvm) on macOS and runs its tests under Wine.
-# Usage: tools/macos/test-wine.sh [cargo test arguments]
+# Usage: tools/macos/build/test-wine.sh [cargo test arguments]
 # WINE names the wine binary. Cargo splits the runner on spaces, so the
 # runner is a wrapper script in a temporary folder without spaces.
 set -e
 wine_base="$PWD"
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 ROOT="$PWD"
 # Homebrew's rustup is keg-only, so another cargo, such as Homebrew's rust,
 # can come first on PATH. That one has no gnullvm standard library, and the

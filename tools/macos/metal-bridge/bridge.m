@@ -4551,7 +4551,7 @@ static id<MTLTexture> mfx_unit_exp;
 // that, under load, the scaler's command buffers have been seen to take about
 // 4 s each and time out, and after a few such timeouts macOS ignores all of
 // this process's work. Wine runs every program as its loader
-// (lib/wine/x86_64-unix/wine), which tools/macos/winmac.sh signs. csops has no public
+// (lib/wine/x86_64-unix/wine), which tools/macos/build/winmac.sh signs. csops has no public
 // header: CS_OPS_STATUS is 0 and CS_VALID is 0x1.
 extern int csops(pid_t pid, unsigned int ops, void *useraddr, size_t usersize);
 static int mfx_temporal_allowed(void)

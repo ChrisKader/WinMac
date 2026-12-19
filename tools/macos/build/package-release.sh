@@ -1,8 +1,8 @@
 #!/bin/bash
 # Build only committed sources and the launcher. Never copy a local game or Wine prefix.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
-tag=${1:?Usage: tools/macos/package-release.sh vMAJOR.MINOR.PATCH}
+cd "$(dirname "$0")/../../.."
+tag=${1:?Usage: tools/macos/build/package-release.sh vMAJOR.MINOR.PATCH}
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid release tag: $tag" >&2; exit 1; }
 
 out="$PWD/target/release-assets"

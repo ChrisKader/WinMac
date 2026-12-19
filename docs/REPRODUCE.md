@@ -9,7 +9,7 @@ your own copy of the title. The repository ships no title shaders (see [asset-po
 |---|---|
 | Mac | MacBook Pro, Apple M5 Pro (Mac17,16), 15 CPU threads, 16 GPU cores, **24 GB** |
 | macOS | 27.2.1 (26B131) |
-| Wine | CrossOver Wine built by `tools/macos/build-crossover-wine.sh` (x86-64 through Rosetta 2), with Apple's D3DMetal from the Game Porting Toolkit |
+| Wine | CrossOver Wine built by `tools/macos/build/build-crossover-wine.sh` (x86-64 through Rosetta 2), with Apple's D3DMetal from the Game Porting Toolkit |
 | Rust | 1.98.1 (`rust-toolchain.toml`) |
 | Windows side of the bridge | llvm-mingw 20261117 (`x86_64-w64-mingw32-clang`) |
 | Profile | Series S (`--console series-s`), 1280x720, native Metal (`WINMAC_GPU=metal`) |

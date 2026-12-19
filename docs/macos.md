@@ -17,19 +17,19 @@ Related pages:
   - **The native Metal backend** (`WINMAC_GPU=metal`): a bridge inside the Wine process that hands title memory to Metal without copies and encodes the title's work itself. `tools/macos/repro-native.sh` and `tools/macos/play-logged.sh` start it. Its design is in [metal/](metal/).
 - DXMT cannot be used, because it covers Direct3D 11 only.
 
-The target is `x86_64-pc-windows-gnullvm`, not `x86_64-pc-windows-gnu`: on `windows-gnu` Rust keeps its thread-locals in OS TLS slots, and WinMac's loader only saves and restores static TLS, so std aborts when a thread starts. Homebrew has no llvm-mingw, so `tools/macos/gnullvm-cc.sh` links with Homebrew clang and lld against Homebrew's mingw-w64 runtime.
+The target is `x86_64-pc-windows-gnullvm`, not `x86_64-pc-windows-gnu`: on `windows-gnu` Rust keeps its thread-locals in OS TLS slots, and WinMac's loader only saves and restores static TLS, so std aborts when a thread starts. Homebrew has no llvm-mingw, so `tools/macos/build/gnullvm-cc.sh` links with Homebrew clang and lld against Homebrew's mingw-w64 runtime.
 
 The workspace also builds natively on macOS (aarch64), for development. The Windows-only parts are gated with `cfg(windows)` and small stubs stand in for them: the text entry dialog is cancelled, a relaunch request stops the process, and the `translate` command reports that it needs Windows. A native build runs the tests of the portable code (formats, shader recompiler, PE analysis and most of the HLE layer); it cannot run a title, because the loader maps a Windows PE image into the process and calls Windows APIs. A few tests read their own test binary as a PE file or use Windows paths, so they are ignored there.
 
 ## Setup
 
-Run `./setup.sh` from the top of the repository (the requirements are in the [README](../README.md#requirements)). It checks the Mac, installs the Homebrew tools, builds checksum-verified x86_64 GMP, Nettle, GnuTLS, FreeType and SDL2, builds CrossOver Wine into `target/wine-cx` (`tools/macos/build-crossover-wine.sh`), adds D3DMetal from the Game Porting Toolkit `.dmg` in your Downloads folder, and builds WinMac. The only manual step is downloading the toolkit from Apple. The first run takes about an hour and needs about 15 GB; later runs skip finished steps.
+Run `./setup.sh` from the top of the repository (the requirements are in the [README](../README.md#requirements)). It checks the Mac, installs the Homebrew tools, builds checksum-verified x86_64 GMP, Nettle, GnuTLS, FreeType and SDL2, builds CrossOver Wine into `target/wine-cx` (`tools/macos/build/build-crossover-wine.sh`), adds D3DMetal from the Game Porting Toolkit `.dmg` in your Downloads folder, and builds WinMac. The only manual step is downloading the toolkit from Apple. The first run takes about an hour and needs about 15 GB; later runs skip finished steps.
 
 Wine built with a macOS 27 SDK used to crash on macOS 26 at its first start, in `server_pipe`: configure found `pipe2`, which only macOS 27 exports (of the 33 functions Wine's configure checks for, it is the only one that macOS 27 has and the macOS 26.5 SDK lacks). `build-crossover-wine.sh` tells configure that `pipe2` is missing, so Wine falls back to `pipe` and `fcntl`. A Wine that crashes this way has to be built again: remove `target/crossover/build` and `target/wine-cx`, then run `./setup.sh`.
 
-### What `tools/macos/winmac.sh` does
+### What `tools/macos/build/winmac.sh` does
 
-Every launcher ends in `tools/macos/winmac.sh`, which takes `winmac.exe`'s arguments (`config`, `gpu-check`, `run --execute <exe>`, ...). It:
+Every launcher ends in `tools/macos/build/winmac.sh`, which takes `winmac.exe`'s arguments (`config`, `gpu-check`, `run --execute <exe>`, ...). It:
 
 - uses `target/wine-cx/bin/wine` unless `WINE` is set, and stops if D3DMetal is not installed in that Wine;
 - builds a minimal DXC front end over the `libdxcompiler.dylib` that D3DMetal ships (`tools/macos/dxc-d3dmetal/dxc-d3dmetal.sh`) and sets `WINMAC_HELPER_DXC` to it, unless you set it yourself (see "The indirect argument clamp" below);
@@ -38,7 +38,7 @@ Every launcher ends in `tools/macos/winmac.sh`, which takes `winmac.exe`'s argum
 - applies a switch set from `tools/macos/sets/<name>.txt` when `WINMAC_SET=<name>` is given (a variable already set wins over the set);
 - uses `target/wineprefix-play` unless `WINEPREFIX` is set, sets `WINEDLLOVERRIDES` so Wine loads D3DMetal's `d3d12`, `d3d12core` and `dxgi`, and sets `ROSETTA_ADVERTISE_AVX=1` so Rosetta reports AVX and AVX2 to the title.
 
-`tools/macos/winmac.sh gpu-check` needs no game files: it runs the renderer's own D3D12 device and feature checks, prints the result for each feature (`query failed` for a query that failed) and exits successfully when the device reports both mesh shaders and shader model 6.6.
+`tools/macos/build/winmac.sh gpu-check` needs no game files: it runs the renderer's own D3D12 device and feature checks, prints the result for each feature (`query failed` for a query that failed) and exits successfully when the device reports both mesh shaders and shader model 6.6.
 
 ### The launchers
 
@@ -61,7 +61,7 @@ The older GPTK cask (Wine 7.7 with the D3DMetal of GPTK 1.1) gives a working D3D
 ### Tests under Wine
 
 ```sh
-WINEDLLOVERRIDES="d3d12,d3d12core,dxgi=b" tools/macos/test-wine.sh --workspace --no-fail-fast
+WINEDLLOVERRIDES="d3d12,d3d12core,dxgi=b" tools/macos/build/test-wine.sh --workspace --no-fail-fast
 ```
 
 `test-wine.sh` builds for `x86_64-pc-windows-gnullvm` and runs the tests under this checkout's Wine (`target/wine-cx`) unless `WINE` names another. The override makes Wine load D3DMetal's `d3d12`, `d3d12core` and `dxgi`, which the GPU tests need. The xtask policy test starts git from inside Wine, so run `cargo xtask policy` natively instead. Wine lacks three network exports (`WSAConnectByList`, `GetAddrInfoExA` and `WinHttpGetProxySettingsEx`), and WinMac fails those calls cleanly. Build-script regression checks for controller support (no controller or Wine build needed): `zsh tools/macos/tests/controller-build/controller-build.sh`.
@@ -295,7 +295,7 @@ Run `cargo test -p winmac --bin winmac -- vehicle_` for synthetic cases.
 To replay a local trace, set `WINMAC_TEST_DRIVE_LOG` to an absolute log
 path for this test command only and add `--nocapture` after the filter.
 The native tests decode L2 events again and compare recorded brake flags.
-For logs with road targets, run the same filter with `tools/macos/test-wine.sh`
+For logs with road targets, run the same filter with `tools/macos/build/test-wine.sh`
 in place of `cargo test` and use an absolute Windows path for the log.
 The Wine fixture supplies recorded targets and synthetic pedal demands
 to a simulated controls update. It verifies handoff, update counts and
@@ -657,7 +657,7 @@ WINEPREFIX=<the title's prefix> target/wine-cx/bin/wine reg add \
   "HKLM\System\CurrentControlSet\Services\winebus" /v DisableHidraw /t REG_DWORD /d 1 /f
 ```
 
-`tools/macos/winmac.sh` uses `target/wineprefix-play` unless `WINEPREFIX` is set. `DisableHidraw` turns the raw HID bus off for every device. The narrower choice, not tested, is the DWORD value `Hidraw` = 0 in the key `HKLM\System\CurrentControlSet\Services\winebus\Devices\054C/09CC` (one pad model; `Devices\054C` covers every Sony device). To keep raw HID enabled, set the same DWORD to 0.
+`tools/macos/build/winmac.sh` uses `target/wineprefix-play` unless `WINEPREFIX` is set. `DisableHidraw` turns the raw HID bus off for every device. The narrower choice, not tested, is the DWORD value `Hidraw` = 0 in the key `HKLM\System\CurrentControlSet\Services\winebus\Devices\054C/09CC` (one pad model; `Devices\054C` covers every Sony device). To keep raw HID enabled, set the same DWORD to 0.
 
 With `DisableHidraw` = 1 and SDL2 2.32.10 in Wine's HID bus, a DualShock 4 (054C:09CC) shows `creating non-hidraw device 054c:09cc` in a `WINEDEBUG=+hid` trace, is connected in XInput slot 0 on the USB cable, and moves the player character and the camera in play over Bluetooth. A DualSense (054C:0CE6) works the same way on an M4 Max. Rumble on PlayStation pads is not tested.
 
@@ -665,7 +665,7 @@ The build stamp includes SDL2, so setup upgrades existing installs once. Wine's 
 
 ## CrossOver's Wine is patched
 
-`tools/macos/build-crossover-wine.sh` applies the patches in `tools/macos/patches` to CrossOver's source.
+`tools/macos/build/build-crossover-wine.sh` applies the patches in `tools/macos/patches` to CrossOver's source.
 
 ### `wineserver-view-tree.patch`: memory views in a tree
 
@@ -751,16 +751,16 @@ Under Wine, `D3DCompile` is Wine's HLSL compiler (vkd3d-shader). In CrossOver 26
 
 ### The indirect argument clamp
 
-The argument clamp (`winmac-gpu/src/indirect.rs`) has a 64-thread form that neither CrossOver's `d3dcompiler` (E5005 on `RWByteAddressBuffer.Load`) nor any `dxcompiler.dll` under Wine can build. Without a DXC, WinMac falls back to a one-thread form (`WORDS_SOURCE`) that reads its buffers through structured views and charges every record in a single thread, with the same results. `tools/macos/winmac.sh` builds the 64-thread form at build time with the DXC that D3DMetal ships, which signs its output.
+The argument clamp (`winmac-gpu/src/indirect.rs`) has a 64-thread form that neither CrossOver's `d3dcompiler` (E5005 on `RWByteAddressBuffer.Load`) nor any `dxcompiler.dll` under Wine can build. Without a DXC, WinMac falls back to a one-thread form (`WORDS_SOURCE`) that reads its buffers through structured views and charges every record in a single thread, with the same results. `tools/macos/build/winmac.sh` builds the 64-thread form at build time with the DXC that D3DMetal ships, which signs its output.
 
 With a DXC of your own, set `WINMAC_HELPER_DXC` to a native DXC executable, or use the Wine wrapper with an x64 Microsoft DXC distribution. The compiled shader stays in Cargo's build output:
 
 ```sh
 export DXC_WINE="$WINE"
 export DXC_EXE="/absolute/path/to/dxc.exe"
-export WINMAC_HELPER_DXC="$PWD/tools/macos/dxc-wine.sh"
+export WINMAC_HELPER_DXC="$PWD/tools/macos/build/dxc-wine.sh"
 cargo build --locked --target x86_64-pc-windows-gnullvm -p winmac
-tools/macos/test-wine.sh -p winmac-gpu --lib hardware_uses_precompiled_clamp -- --ignored
+tools/macos/build/test-wine.sh -p winmac-gpu --lib hardware_uses_precompiled_clamp -- --ignored
 ```
 
 Keep the compiler and its companion DLLs together. DXC signs its output (the digest in the container header and the digest in the `HASH` part, which D3DMetal uses to find compiled shaders) only when `dxil.dll` sits next to `dxc.exe`. Without it both digests are zero, and zero digests make unrelated shaders run each other's code (next section). The runtime therefore checks the compiled clamp when it loads it, sets both digests from the program if they are zero, and logs when it had to. The ignored test runs the precompiled clamp and the runtime-compiled one on the same records and compares every word they write. On success the runtime logs `argument clamp: using precompiled 64-thread shader`. Without a configured compiler, or if the device rejects the compiled shader, the runtime compilation paths remain.
@@ -877,7 +877,7 @@ Such a buffer is one host buffer of the region's length, which can exceed 512 Mi
 With D3DMetal 4.0 beta 3, a reserved buffer stays at one GPU address as its four 64 KiB tiles are mapped and remapped ([Direct3D 12 tile mapping](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12commandqueue-updatetilemappings)). The probe reads all four CPU-written tiles on the GPU, checks that a GPU write reaches the remapped tile's CPU memory, and verifies that a tile mapped to NULL reads as zeros. The host reports tiled resources tier 2. Its file-mapping heap API (`OpenExistingHeapFromAddress*`) returns `E_NOTIMPL` at 64 KiB, 4 MiB and 256 MiB, and null tile mappings are ignored. A separate 6.10 GiB heap and reserved buffer also work: readback matched four sampled tiles, including the last two in the heap, and a GPU write reached the final tile's CPU mapping.
 
 ```sh
-tools/macos/test-wine.sh -p winmac-gpu --lib inplace_probe_6_remap_cpu_visible_tiles -- --ignored --test-threads=1
+tools/macos/build/test-wine.sh -p winmac-gpu --lib inplace_probe_6_remap_cpu_visible_tiles -- --ignored --test-threads=1
 ```
 
 The diagnostics switch `WINMAC_PHYSICAL_TILES=1` lets XMem use CPU-visible D3D12 heaps for physical page allocations on Rosetta. Wine supplies its usual placeholder views, and the mapped view and DirectStorage share the heap's bytes. The XMem test checks page aliases, remapping, unmapping and DirectStorage writes, and the GPU probe checks both directions of a copy through an aliased Windows view, including after that view is unmapped. It wires about 7.5 GB, too much for a 24 GB Mac ([metal/ARCHITECTURE.md](metal/ARCHITECTURE.md)).
@@ -980,7 +980,7 @@ Each switch is read from the environment when the title starts. "Default" is the
 
 | Switch | What it does |
 | --- | --- |
-| `WINMAC_SET=<name>` | `tools/macos/winmac.sh` sets the switches listed in `tools/macos/sets/<name>.txt` (one `NAME=value` a line) before it starts the title, and prints the values that apply. A variable already set in the environment wins over the set. `16gb` holds the switches 16 GB Macs need for the world (fault tracking, the hang watchdog off, shader containers on disk, and earlier texture eviction: `WINMAC_METAL_GOVERNOR=1` on native Metal, `WINMAC_RAM_LOW`, `WINMAC_RAM_FREE` and `WINMAC_EVICT_HEAP_UAV` on the D3DMetal host). |
+| `WINMAC_SET=<name>` | `tools/macos/build/winmac.sh` sets the switches listed in `tools/macos/sets/<name>.txt` (one `NAME=value` a line) before it starts the title, and prints the values that apply. A variable already set in the environment wins over the set. `16gb` holds the switches 16 GB Macs need for the world (fault tracking, the hang watchdog off, shader containers on disk, and earlier texture eviction: `WINMAC_METAL_GOVERNOR=1` on native Metal, `WINMAC_RAM_LOW`, `WINMAC_RAM_FREE` and `WINMAC_EVICT_HEAP_UAV` on the D3DMetal host). |
 | `WINMAC_NO_HANG_WATCHDOG=1` | Turns off the title's hang watchdog. Once a second it crashes the title on purpose when a thread's heartbeat is too old or the main thread has not finished a frame for 30 checks, and a world load from slow storage outlasts that. Only in the build it was written for, and only where the original bytes match. |
 | `WINMAC_RANGE_FIX=0` | Leaves out the range allocator fix (on by default, the build it was written for only, where the original bytes match). The title's slot ensure reads a slot's sizes outside the allocator's lock, so two workers can both overwrite a live node: the free lists take a cycle (a hang) or a link becomes -1 (a crash far outside the array). The fix runs the slot ensure under the allocator's own recursive lock and never takes -1 for a free node. Ported from earlier GPL-3.0-or-later projects (see [NOTICE](../NOTICE)). |
 | `WINMAC_HANDLE_FIX=1` | Opt-in fix (off by default, the supported build only, where the original bytes match) for the instance handle-table freeze. Replaces the title emptier's non-atomic guard-word read and store-zero with atomic claim/release + reader exclusion, and skips missing handles after a brief retry instead of probing forever. Adapted from earlier GPL-3.0-or-later projects (see [NOTICE](../NOTICE)). |
@@ -1055,7 +1055,7 @@ All of these are off by default and only log; they change nothing else.
 | `WINMAC_MESH_OVER_LIMIT=1` | Makes mesh pipelines whose outputs are over Metal's 32 KiB anyway (refused under Wine by default, as they hang the queue). |
 | `WINMAC_STEP_OVER=pool` | Steps over the title's "no free element" traps: an `int3` followed by `xor r, r`, the shape of a full fixed-size pool's allocator, whose caller then gets the NULL it already checks for. The measured title hits one (the instance lists' pool) about 20 minutes into the opening when frames take seconds. A list of hex offsets also works. |
 | `WINMAC_WINE_ADDR=1` | Keeps WinMac's own large mappings away from the addresses Wine searches for thread stacks (see "`ntdll-skip-host-mappings.patch`"). |
-| `WINMAC_WINE_XBOX_BLE=1` | A build-time switch for `setup.sh` / `tools/macos/build-crossover-wine.sh`: adds `tools/macos/patches-optional/winebus-xbox-ble.patch`, which lists the Xbox One S and Elite 2 Bluetooth LE product IDs (`0x0b20`, `0x0b22`) as Xbox gamepads in winebus, for a controller that connects but gives the title no input. Rebuilds winebus; not tested against a Wine source tree. To drop it again, remove `target/crossover` and run setup without the switch. |
+| `WINMAC_WINE_XBOX_BLE=1` | A build-time switch for `setup.sh` / `tools/macos/build/build-crossover-wine.sh`: adds `tools/macos/patches-optional/winebus-xbox-ble.patch`, which lists the Xbox One S and Elite 2 Bluetooth LE product IDs (`0x0b20`, `0x0b22`) as Xbox gamepads in winebus, for a controller that connects but gives the title no input. Rebuilds winebus; not tested against a Wine source tree. To drop it again, remove `target/crossover` and run setup without the switch. |
 
 ### Windows and sound
 
@@ -1080,6 +1080,6 @@ If you have the GDK (with its Xbox parts), three checks compare WinMac's code wi
 GDK=".../Microsoft GDK/261000"   # your own copy
 cargo xtask gdk-slots "$GDK/xbox/include/gen9/d3d12_xs.h"   # our D3D12.X method slots beside the header's
 export WINMAC_GDK_BIN="$GDK/GXDK/bin/Scarlett"
-tools/macos/test-wine.sh -p winmac-formats --test gdk_bcpack -- --ignored --nocapture   # BCPack.dll packs, we unpack
-tools/macos/test-wine.sh -p winmac-hle --test gdk_xg -- --ignored --nocapture           # xg_xs.dll layouts and tiling vs ours
+tools/macos/build/test-wine.sh -p winmac-formats --test gdk_bcpack -- --ignored --nocapture   # BCPack.dll packs, we unpack
+tools/macos/build/test-wine.sh -p winmac-hle --test gdk_xg -- --ignored --nocapture           # xg_xs.dll layouts and tiling vs ours
 ```

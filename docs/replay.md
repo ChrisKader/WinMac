@@ -237,7 +237,7 @@ title or a large build on a 48 GB machine.
   runs (it is kept by the name of the executable): pipelines the title
   compiled load at once, and a replay's new ones are added to it.
 
-Tests: `tools/macos/test-wine.sh -p winmac-gpu --test replay` (a made-up
+Tests: `tools/macos/build/test-wine.sh -p winmac-gpu --test replay` (a made-up
 frame through the host layer, recorded and replayed in every way: the same
 picture, buffers and textures of every format), `--test replay_big --
 --ignored --nocapture` (what a frame of a title's size costs), and the

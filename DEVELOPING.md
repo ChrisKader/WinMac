@@ -15,13 +15,13 @@ How WinMac is worked on. Mac details are in [docs/macos.md](docs/macos.md); the 
 ```bash
 ./setup.sh                    # first time: Wine, D3DMetal, WinMac
 cargo test --workspace        # native tests
-WINEDLLOVERRIDES="d3d12,d3d12core,dxgi=b" tools/macos/test-wine.sh --workspace --no-fail-fast   # GPU tests under Wine
+WINEDLLOVERRIDES="d3d12,d3d12core,dxgi=b" tools/macos/build/test-wine.sh --workspace --no-fail-fast   # GPU tests under Wine
 sh tools/macos/metal-bridge/metal-bridge.sh target/metal <x86_64-w64-mingw32 compiler>                       # the Metal bridge
 ```
 
 Rebuild the Metal bridge after any change in `tools/macos/metal-bridge/` (the build script and `bridge.m`, the bridge's source), including a field added to an argument struct: a stale bridge reads the wrong fields and input or rendering breaks.
 
-`WINMAC_DIAGNOSTICS=1 tools/macos/winmac.sh ...` builds with the debugging switches (logs, frame capture).
+`WINMAC_DIAGNOSTICS=1 tools/macos/build/winmac.sh ...` builds with the debugging switches (logs, frame capture).
 
 ## Measuring a change
 
@@ -39,7 +39,7 @@ Set the workspace version in `Cargo.toml`, update `Cargo.lock` with `cargo check
 The launcher reads the workspace version at build time. Use the matching tag in the commands below.
 
 ```bash
-tools/macos/package-release.sh v0.1.0
+tools/macos/build/package-release.sh v0.1.0
 git tag -a v0.1.0 -m "WinMac v0.1.0"
 git push origin main
 git push origin v0.1.0

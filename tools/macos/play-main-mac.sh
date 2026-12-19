@@ -337,4 +337,4 @@ fi
 [ "$(sysctl -n hw.memsize 2>/dev/null || echo 0)" -lt 51539607552 ] ||
   [ "$(sysctl -n vm.global_user_wire_limit 2>/dev/null || echo 0)" -ge 68719476736 ] ||
   echo "play-main-mac.sh: runs may slow down partway; see docs/SLOW-RUNS.md \"Optional: the wire limit\" (needs sudo)" >&2
-exec "$(dirname "$0")/winmac.sh" run --execute "$exe" "$@"
+exec "$(dirname "$0")/build/winmac.sh" run --execute "$exe" "$@"

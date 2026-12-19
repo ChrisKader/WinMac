@@ -5,7 +5,7 @@
 #   tools/macos/replay/replay.sh <capture folder> [replay arguments]
 # Paths among the arguments (the capture, --shaders, --retranslate, --image)
 # are macOS paths; they are handed to Wine as Z: paths.
-# WINE defaults to the Wine that tools/macos/build-crossover-wine.sh builds,
+# WINE defaults to the Wine that tools/macos/build/build-crossover-wine.sh builds,
 # WINEPREFIX to target/wineprefix-replay. WINMAC_DIAGNOSTICS=1 runs the
 # build with the diagnostics feature (the one a recording run uses). The
 # WINMAC_* switches of the translator are passed on (for --retranslate).
@@ -50,7 +50,7 @@ if [ -x "$SHARED/wine-cx/bin/wine" ]; then
 fi
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 WINE="${WINE:-$HOME/Library/Caches/winmac-macos/target/wine-cx/bin/wine}"
-[ -x "$WINE" ] || { echo "no Wine at $WINE: run tools/macos/build-crossover-wine.sh first" >&2; exit 1; }
+[ -x "$WINE" ] || { echo "no Wine at $WINE: run tools/macos/build/build-crossover-wine.sh first" >&2; exit 1; }
 [ $# -ge 1 ] || { echo "usage: tools/macos/replay/replay.sh <capture folder> [replay arguments]" >&2; exit 1; }
 if [ "${WINMAC_DIAGNOSTICS:-0}" = 1 ]; then
     cargo build --quiet --release -p winmac --features diagnostics --target x86_64-pc-windows-gnullvm

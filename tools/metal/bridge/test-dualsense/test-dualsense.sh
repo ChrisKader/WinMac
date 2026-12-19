@@ -15,7 +15,7 @@ if [ "${1:-}" = --wine ]; then
     export WINEDLLOVERRIDES="d3d12,d3d12core,dxgi=b"
     test_name=dualsense::tests::scripted_pad_over_wine
     # A misspelled or renamed filter would otherwise succeed with zero tests.
-    if ! tools/macos/test-wine.sh -p winmac-gpu --lib -- --ignored --exact "$test_name" >"$out/result.log"; then
+    if ! tools/macos/build/test-wine.sh -p winmac-gpu --lib -- --ignored --exact "$test_name" >"$out/result.log"; then
         cat "$out/result.log"
         exit 1
     fi

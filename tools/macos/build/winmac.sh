@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds WinMac for Windows and runs it on macOS under CrossOver Wine with
 # Apple's D3DMetal. Arguments go to winmac.exe, for example:
-#   tools/macos/winmac.sh config
-#   tools/macos/winmac.sh run --execute <path to the game's executable>
-# WINE defaults to the Wine that tools/macos/build-crossover-wine.sh builds:
+#   tools/macos/build/winmac.sh config
+#   tools/macos/build/winmac.sh run --execute <path to the game's executable>
+# WINE defaults to the Wine that tools/macos/build/build-crossover-wine.sh builds:
 # this checkout's own (target/wine-cx), else the one behind the space-free
 # link in ~/Library/Caches/winmac-macos. Every checkout's setup points that
 # link at its own target/, so it names whichever ran setup last; only the
@@ -16,7 +16,7 @@ case "${WINE:-}" in
     ''|/*) ;;
     *) WINE="$PWD/$WINE" ;;
 esac
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 ROOT="$PWD"
 TARGET=x86_64-pc-windows-gnullvm
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
@@ -24,7 +24,7 @@ if [ -z "${WINE:-}" ]; then
     WINE="$ROOT/target/wine-cx/bin/wine"
     [ -x "$WINE" ] || WINE="$HOME/Library/Caches/winmac-macos/target/wine-cx/bin/wine"
 fi
-[ -x "$WINE" ] || { echo "no Wine at $WINE: run tools/macos/build-crossover-wine.sh first" >&2; exit 1; }
+[ -x "$WINE" ] || { echo "no Wine at $WINE: run tools/macos/build/build-crossover-wine.sh first" >&2; exit 1; }
 [ -d "$(dirname "$WINE")/../lib/external/D3DMetal.framework" ] || {
     echo "D3DMetal is missing: copy the redist/lib folder of Apple's evaluation environment over $(dirname "$WINE")/../lib" >&2
     exit 1

@@ -373,7 +373,8 @@ struct LauncherTests {
         for file in ["repro-native.sh", "play-main-mac.sh", "rays-compute.sh", "rays.sh"] {
             try fm.copyItem(at: URL(fileURLWithPath: "tools/macos/" + file), to: scripts.appendingPathComponent(file))
         }
-        let stub = scripts.appendingPathComponent("winmac.sh")
+        try fm.createDirectory(at: scripts.appendingPathComponent("build"), withIntermediateDirectories: true)
+        let stub = scripts.appendingPathComponent("build/winmac.sh")
         try """
         #!/bin/bash
         printf '%s\\n' "$@" "$WINMAC_GAME_DIR" "$WINMAC_KEYS" "$WINMAC_BVH_BRANCH" "$WINMAC_METAL_HITCH_MS"
@@ -482,7 +483,7 @@ struct LauncherTests {
         precondition(controls.environment["WINMAC_ONE_PAD"] == "1")
         let setup = repo.appendingPathComponent("setup.sh")
         try """
-        [[ -f ./tools/macos/winmac.sh ]] || exit 1
+        [[ -f ./tools/macos/build/winmac.sh ]] || exit 1
         printf '%s\\n' "$GPTK_DMG" "$WINMAC_SKIP_LAUNCHER_BUILD"
         """.write(to: setup, atomically: true, encoding: .utf8)
         let image = temp.appendingPathComponent("Player's Toolkit.dmg")

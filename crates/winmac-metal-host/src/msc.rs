@@ -629,7 +629,7 @@ mod layout_check {
     /// DXC's `profile` compile of HLSL `source` (an `ms_6_5` mesh shader, say), or
     /// `None` with a note where the compiler is not there: the front end
     /// `WINMAC_HELPER_DXC` names, else `target/dxc-d3dmetal` (what
-    /// `tools/macos/dxc-d3dmetal/dxc-d3dmetal.sh` builds and `tools/macos/winmac.sh` makes), over
+    /// `tools/macos/dxc-d3dmetal/dxc-d3dmetal.sh` builds and `tools/macos/build/winmac.sh` makes), over
     /// D3DMetal's `libdxcompiler` (`DXC_LIB`, else the one next to the Wine `WINE`
     /// names, else CrossOver's cache). `WINMAC_REQUIRE_MSC=1` makes a missing
     /// converter or compiler a failure, not a note.
