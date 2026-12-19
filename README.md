@@ -327,7 +327,7 @@ A new output size or lighting mode may trigger shader preparation before play.
 WINMAC_GAME_EXE="$GAME" tools/macos/play/play-logged.sh mytest
 ```
 ```bash
-tools/macos/score-bench/score-bench.sh bench-logs/mytest.log
+tools/macos/analysis/score-bench/score-bench.sh bench-logs/mytest.log
 ```
 ```bash
 grep -E "^(title profile|shader names|hang watchdog|heap reports|lookup guard|map budget|mips on card|pager arena|stream budget|time step|resolution)|recording threads" bench-logs/mytest.log
@@ -342,7 +342,7 @@ WINMAC_TITLE_PROFILE="/path/to/profile.toml" WINMAC_GAME_EXE="$GAME" tools/macos
 WINMAC_TITLE_PROFILE=0 WINMAC_GAME_EXE="$GAME" tools/macos/play/play-logged.sh ab-builtin
 ```
 ```bash
-tools/macos/score-bench/score-bench.sh bench-logs/ab-profile.log bench-logs/ab-builtin.log
+tools/macos/analysis/score-bench/score-bench.sh bench-logs/ab-profile.log bench-logs/ab-builtin.log
 ```
 
 ---

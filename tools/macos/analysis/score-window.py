@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Count rendered frames in whole Metal reporting intervals in a fixed scene.
 
-    tools/macos/score-window.py 75 100 bench-logs/run-a.log bench-logs/run-b.log
+    tools/macos/analysis/score-window.py 75 100 bench-logs/run-a.log bench-logs/run-b.log
 
 Seconds are relative to the first timestamp in each log. Use a separate file per launch.
 The first selected frame summary sets the starting count. Its timing belongs to the prior

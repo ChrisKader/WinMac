@@ -1,9 +1,9 @@
 #!/bin/sh
-# Regression tests for tools/macos/score-bench/score-bench.sh (default, --buckets / BUCKETS=1, --detail / DETAIL=1).
+# Regression tests for tools/macos/analysis/score-bench/score-bench.sh (default, --buckets / BUCKETS=1, --detail / DETAIL=1).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-SCORE="$ROOT/tools/macos/score-bench/score-bench.sh"
+SCORE="$ROOT/tools/macos/analysis/score-bench/score-bench.sh"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/score-bench-test.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 

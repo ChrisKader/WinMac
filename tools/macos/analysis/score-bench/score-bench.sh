@@ -1,6 +1,6 @@
 #!/bin/sh
 # Scores the 5 s windows of a bench log: min, p5, p10, median, mean and the share of windows at 20, 25 and 30 fps.
-#   tools/macos/score-bench/score-bench.sh [--buckets] [--detail] <bench log>...
+#   tools/macos/analysis/score-bench/score-bench.sh [--buckets] [--detail] <bench log>...
 #   BUCKETS=1 (or --buckets) also summarizes ms buckets (frame/gpu/cpu_gap/upload/present/unmap/worst,
 #             plus WINMAC_METAL_STATS Rust phases/percentiles and WINMAC_METAL_CPU_TIMES bridge stats when present).
 #   DETAIL=1  (or --detail)  prints the bucket summary and every 5 s window.

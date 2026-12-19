@@ -1,13 +1,13 @@
 #!/bin/bash
 # mac: records where the Mac's memory goes while the game runs, every 10 s, so
 # a session that ends in swap shows which part grew. Measures only, changes nothing.
-#   tools/macos/memwatch.sh [log file]      (default: memwatch-<time>.csv in the checkout's bench-logs folder; Ctrl-C stops)
+#   tools/macos/bench/memwatch.sh [log file]      (default: memwatch-<time>.csv in the checkout's bench-logs folder; Ctrl-C stops)
 # Columns, in GiB: the game process's resident memory (winmac.exe, Wine's own
 # processes together), Metal's compiler services, the GPU driver's in-use
 # memory, wired, compressed, free, swap used; then the kernel's pressure level
 # (1 normal, 2 warning, 4 critical).
 set -u
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 out="${1:-$REPO/bench-logs/memwatch-$(date +%H%M%S).csv}"
 mkdir -p "$(dirname "$out")"
 page=$(sysctl -n hw.pagesize)

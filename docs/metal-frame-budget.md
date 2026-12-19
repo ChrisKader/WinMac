@@ -41,13 +41,13 @@ FG=1
 for trial in a1 b1 b2 a2
 do
     case "$trial" in a*) mode=observe ;; b*) mode=adaptive ;; esac
-    tools/macos/bench-native.sh "$EXE" "budget-$FG-$trial" 130 \
+    tools/macos/bench/bench-native.sh "$EXE" "budget-$FG-$trial" 130 \
         WINMAC_LOG=info RAYS=1 WINMAC_FSR4=1 WINMAC_METALFX_FG="$FG" \
         WINMAC_PREWARM=0 WINMAC_FRAME_BUDGET="$mode"
     sleep 25
 done
-python3 tools/macos/score-window.py 60 130 bench-logs/budget-"$FG"-[ab][12].log
-python3 tools/macos/score-window.py 90 130 bench-logs/budget-"$FG"-[ab][12].log
+python3 tools/macos/analysis/score-window.py 60 130 bench-logs/budget-"$FG"-[ab][12].log
+python3 tools/macos/analysis/score-window.py 90 130 bench-logs/budget-"$FG"-[ab][12].log
 ```
 
 Include the resize in the first comparison. Check the second window

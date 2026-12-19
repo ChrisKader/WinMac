@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Names the winmac.exe addresses in a WINMAC_PROFILE report (crates/winmac-gpu/src/profile.rs).
 #
-#   tools/macos/symbolize-profile/symbolize-profile.sh <report> [<winmac.exe>] > <report>.named.txt
+#   tools/macos/analysis/symbolize-profile/symbolize-profile.sh <report> [<winmac.exe>] > <report>.named.txt
 #
 # The release build keeps line tables (Cargo.toml: debug = "line-tables-only"), so LLVM's
 # symbolizer gives each winmac.exe+0x... its function, the function it is inlined into and the
@@ -12,9 +12,9 @@
 # image of ours by its name in the report (a test executable, say).
 set -eu
 here="${0:A:h}"
-(( $# >= 1 )) || { print -u2 "usage: tools/macos/symbolize-profile/symbolize-profile.sh <report> [<winmac.exe>]"; exit 2; }
+(( $# >= 1 )) || { print -u2 "usage: tools/macos/analysis/symbolize-profile/symbolize-profile.sh <report> [<winmac.exe>]"; exit 2; }
 report=$1
-exe=${2:-${0:A:h:h:h:h}/target/x86_64-pc-windows-gnullvm/release/winmac.exe}
+exe=${2:-${0:A:h:h:h:h:h}/target/x86_64-pc-windows-gnullvm/release/winmac.exe}
 module=${PROFILE_MODULE:-winmac.exe}
 llvm=${LLVM_BIN:-/opt/homebrew/opt/llvm/bin}
 [[ -x $llvm/llvm-symbolizer && -x $llvm/llvm-readobj ]] || { print -u2 "symbolize-profile.sh: no llvm-symbolizer in $llvm (brew install llvm, or set LLVM_BIN)"; exit 2; }
