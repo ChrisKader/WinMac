@@ -3,7 +3,8 @@
 # With --live, squeeze L2/R2 for a light pulse. With --live-notch, compare
 # R2 alone, with Cross and with Circle. Options ends either check.
 set -eu
-cd "$(dirname "$0")/../../.."
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$(dirname "$0")/../../../.."
 mkdir -p target
 if [ "${1:-}" = --wine ]; then
     out=target/metal-dualsense-test
@@ -65,17 +66,7 @@ if [ "${1:-}" = --live-notch ]; then
     app="$tmp/R2 Comparison.app"
     mkdir -p "$app/Contents/MacOS" target/controller-tests
     cp -X target/test-dualsense "$app/Contents/MacOS/R2Comparison"
-    cat >"$app/Contents/Info.plist" <<'PLIST'
-<?xml version="1.0" encoding="UTF-8"?>
-<plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>local.winmac.dualsense.r2</string>
-<key>CFBundleName</key><string>R2 Comparison</string>
-<key>CFBundleExecutable</key><string>R2Comparison</string>
-<key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
-<key>NSHighResolutionCapable</key><true/>
-</dict></plist>
-PLIST
+    cat "$here/Info.plist" > "$app/Contents/Info.plist"
     codesign --force --sign - "$app"
     # launchd may be unable to open a log in a protected Documents folder.
     # Let the parent launcher copy the results when the comparison closes.

@@ -216,13 +216,13 @@ hold a request for up to four poll intervals (about 33 ms) from the original wri
 bridge discards any pending effect on focus loss or disconnect. This option leaves trigger
 levels and the strength of each pulse unchanged. It cannot supply effects absent from GameInput.
 
-Run `tools/metal/bridge/test-dualsense.sh` for the Mac and Rosetta synthetic tests. Add `--live` for a
+Run `tools/metal/bridge/test-dualsense/test-dualsense.sh` for the Mac and Rosetta synthetic tests. Add `--live` for a
 60-second interactive check outside Wine. Squeeze each trigger separately for light feedback. Options
 exits. In play, check one press per button, touchpad click, Create + Options, focus loss, disconnect and
 reconnect on both USB and Bluetooth. Check that vibration stops on exit. No performance or hardware
 compatibility claim is made from the synthetic tests.
 
-Run `tools/metal/bridge/test-dualsense.sh --wine` after setup to exercise the Windows to Mac
+Run `tools/metal/bridge/test-dualsense/test-dualsense.sh --wine` after setup to exercise the Windows to Mac
 controller interface without a game or controller. It builds a separate scripted bridge in
 `target/metal-dualsense-test`. The test checks vehicle changes, F10 map interruptions, light
 events, stereo haptic samples, mute, stale buffers and 64 reconnects. It runs the audio
@@ -279,7 +279,7 @@ push through to full throttle. Exit the car, switch focus and reconnect the cont
 stuck resistance after each transition. Repeat over USB and Bluetooth. The automated tests use a
 simulated trigger and cannot measure physical force or verify driving behaviour.
 
-To check just the controller, quit the game and run `tools/metal/bridge/test-dualsense.sh --live-notch`.
+To check just the controller, quit the game and run `tools/metal/bridge/test-dualsense/test-dualsense.sh --live-notch`.
 This opens a temporary Mac app. Click **Start test** and keep its window in front. Switching apps
 pauses the timer and releases R2. The launcher saves the log under `target/controller-tests`.
 Pull R2 slowly, releasing it fully between trials. Try R2 alone, then with Cross held (the vehicle
@@ -433,7 +433,7 @@ For a measurement without playback, select **Trace only** or set
 and buffer counts, without opening audio output or saving samples. A stored F10 choice
 overrides the launch mode. Choose **Default** in F10 to follow the launcher.
 
-Run `tools/metal/bridge/test-dualsense.sh --probe-usb` to check the device format without
+Run `tools/metal/bridge/test-dualsense/test-dualsense.sh --probe-usb` to check the device format without
 playing anything. With the game closed, `--probe-usb-output` also queues about 200 ms
 of silence. It checks that the output callback runs and closes the stream. Both the probe
 and the live USB path disable and verify all input streams for their own callback before
