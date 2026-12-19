@@ -1,20 +1,15 @@
 #!/bin/bash
 # Run the actual launcher with a stub device and capture its exported defaults.
 set -eu
-cd "$(dirname "$0")/../../.."
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$(dirname "$0")/../../../.."
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 mkdir -p "$root/tools/macos" "$root/target/metal"
 cp tools/macos/repro-native.sh "$root/tools/macos/"
-cat > "$root/target/metal/gpu-family" <<'END'
-#!/bin/sh
-echo "$FAMILY"
-END
+cat "$here/stubs/gpu-family.sh" > "$root/target/metal/gpu-family"
 chmod +x "$root/target/metal/gpu-family"
-cat > "$root/tools/macos/play-main-mac.sh" <<'END'
-test "${WINMAC_METAL_DIRECT_INDIRECT_COMPUTE:-_}" = "${EXPECT_INDIRECT:-_}" || exit 1
-echo "${WINMAC_OUTPUT:-_} ${WINMAC_UPSCALER_MODE:-_} ${WINMAC_METAL_RETINA:-_}"
-END
+cat "$here/stubs/play-main-mac.sh" > "$root/tools/macos/play-main-mac.sh"
 launch() {
     env -i PATH="$PATH" "$@" bash "$root/tools/macos/repro-native.sh" test.exe
 }

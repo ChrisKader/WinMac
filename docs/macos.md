@@ -64,7 +64,7 @@ The older GPTK cask (Wine 7.7 with the D3DMetal of GPTK 1.1) gives a working D3D
 WINEDLLOVERRIDES="d3d12,d3d12core,dxgi=b" tools/macos/test-wine.sh --workspace --no-fail-fast
 ```
 
-`test-wine.sh` builds for `x86_64-pc-windows-gnullvm` and runs the tests under this checkout's Wine (`target/wine-cx`) unless `WINE` names another. The override makes Wine load D3DMetal's `d3d12`, `d3d12core` and `dxgi`, which the GPU tests need. The xtask policy test starts git from inside Wine, so run `cargo xtask policy` natively instead. Wine lacks three network exports (`WSAConnectByList`, `GetAddrInfoExA` and `WinHttpGetProxySettingsEx`), and WinMac fails those calls cleanly. Build-script regression checks for controller support (no controller or Wine build needed): `zsh tools/macos/tests/controller-build.sh`.
+`test-wine.sh` builds for `x86_64-pc-windows-gnullvm` and runs the tests under this checkout's Wine (`target/wine-cx`) unless `WINE` names another. The override makes Wine load D3DMetal's `d3d12`, `d3d12core` and `dxgi`, which the GPU tests need. The xtask policy test starts git from inside Wine, so run `cargo xtask policy` natively instead. Wine lacks three network exports (`WSAConnectByList`, `GetAddrInfoExA` and `WinHttpGetProxySettingsEx`), and WinMac fails those calls cleanly. Build-script regression checks for controller support (no controller or Wine build needed): `zsh tools/macos/tests/controller-build/controller-build.sh`.
 
 ## Controls
 

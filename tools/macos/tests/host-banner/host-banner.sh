@@ -1,7 +1,8 @@
 #!/bin/sh
 # Verify the early host/version banner in release-zip, git-checkout, and failing-launch fixtures.
 set -eu
-root="$(cd "$(dirname "$0")/../../.." && pwd)"
+here=$(cd "$(dirname "$0")" && pwd)
+root="$(cd "$(dirname "$0")/../../../.." && pwd)"
 fixture="$(mktemp -d "${TMPDIR:-/tmp}/winmac-host-banner.XXXXXX")"
 trap 'rm -rf "$fixture"' EXIT
 
@@ -9,10 +10,7 @@ trap 'rm -rf "$fixture"' EXIT
 rel="$fixture/release"
 mkdir -p "$rel/tools/macos"
 cp "$root/tools/macos/host-banner.sh" "$rel/tools/macos/"
-cat >"$rel/Cargo.toml" <<'EOF'
-[workspace.package]
-version = "1.2.3"
-EOF
+cat "$here/release-manifest.toml" > "$rel/Cargo.toml"
 line=$(env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$rel/tools/macos/host-banner.sh" "$rel")
 case "$line" in
     "winmac: v1.2.3 | macOS "*" | "*" GB") ;;
@@ -45,11 +43,7 @@ esac
 # 4. Failing play-main-mac.sh launch (mimicking an early Wine failure): banner is line 1 on stderr,
 #    before selected lighting and before the Wine error, and stdout stays empty.
 cp "$root/tools/macos/play-main-mac.sh" "$rel/tools/macos/"
-cat >"$rel/tools/macos/winmac.sh" <<'STUB'
-#!/bin/sh
-echo "wine: could not load ntdll.so" >&2
-exit 1
-STUB
+cat "$here/stubs/winmac.sh" > "$rel/tools/macos/winmac.sh"
 chmod +x "$rel/tools/macos/winmac.sh"
 if env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin WINMAC_GPU=metal RAYS=0 sh "$rel/tools/macos/play-main-mac.sh" test.exe >"$fixture/out" 2>"$fixture/err"; then
     echo "Expected failing stub winmac.sh to exit non-zero" >&2

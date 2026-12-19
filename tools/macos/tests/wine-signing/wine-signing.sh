@@ -1,7 +1,8 @@
 #!/bin/sh
 # Exercise the launcher's signature checks without running Wine or Cargo.
 set -eu
-root="$(cd "$(dirname "$0")/../../.." && pwd)"
+here=$(cd "$(dirname "$0")" && pwd)
+root="$(cd "$(dirname "$0")/../../../.." && pwd)"
 fixture="$(mktemp -d "${TMPDIR:-/tmp}/winmac-signing.XXXXXX")"
 trap 'rm -rf "$fixture"' EXIT
 prefix="$fixture/target/wine-cx"
@@ -13,20 +14,8 @@ mkdir -p "$fixture/tools/macos" "$fixture/bin" "$prefix/bin" "$loader" \
 sed '/^export PATH=.*rustup\/bin:/d' "$root/tools/macos/winmac.sh" > "$fixture/tools/macos/winmac.sh"
 printf '#!/bin/sh\nexit 0\n' > "$prefix/bin/wine"
 touch "$loader/wine" "$loader/wine-preloader"
-cat > "$fixture/bin/cargo" <<'CARGO'
-#!/bin/sh
-if [ "$1" = metadata ]; then
-    printf '%s\n' '{"target_directory":"target"}'
-fi
-CARGO
-cat > "$fixture/bin/codesign" <<'CODESIGN'
-#!/bin/sh
-case "$1" in
-    --verify) test -f "$2.signed" ;;
-    -f) touch "$4.signed"; printf '%s\n' "$4" >> "$SIGNING_LOG" ;;
-    *) exit 1 ;;
-esac
-CODESIGN
+cat "$here/stubs/cargo.sh" > "$fixture/bin/cargo"
+cat "$here/stubs/codesign.sh" > "$fixture/bin/codesign"
 chmod +x "$prefix/bin/wine" "$fixture/bin/cargo" "$fixture/bin/codesign"
 
 launch() {

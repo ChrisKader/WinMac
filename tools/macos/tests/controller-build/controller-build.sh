@@ -1,7 +1,8 @@
 #!/bin/zsh
 # Exercise the Wine upgrade without compiling Wine or touching the shared cache.
 set -eu
-ROOT="${0:A:h:h:h:h}"
+here="${0:A:h}"
+ROOT="${0:A:h:h:h:h:h}"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/winmac-controller.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 fail() { print -u2 -- "$*"; exit 1; }
@@ -30,28 +31,8 @@ prepare() {
   printf '#!/bin/sh\nexit 0\n' > "$prefix/bin/wine"
   printf '#!/bin/sh\nshift\nexec "$@"\n' > "$fixture/bin/arch"
   printf '#!/bin/sh\nprintf "1\\n"\n' > "$fixture/bin/sysctl"
-  cat > "$src/configure" <<'CONFIGURE'
-#!/bin/sh
-set -eu
-printf '%s\n' "$@" > configure.args
-mkdir -p include
-if [ "${CONTROLLER_TEST_NO_SDL:-0}" = 0 ]; then
-  printf '#define SONAME_LIBSDL2 "libSDL2-2.0.0.dylib"\n' > include/config.h
-fi
-CONFIGURE
-  cat > "$fixture/bin/make" <<'MAKE'
-#!/bin/sh
-set -eu
-for target in "$@"; do
-  case "$target" in
-    -j*) ;;
-    server/wineserver|dlls/ntdll/ntdll.so|dlls/winebus.sys/winebus.so|dlls/winecoreaudio.drv/winecoreaudio.so)
-      mkdir -p "$(dirname "$target")"
-      printf 'rebuilt %s\n' "$target" > "$target" ;;
-    *) echo "unexpected full build/install: $target" >&2; exit 1 ;;
-  esac
-done
-MAKE
+  cat "$here/stubs/configure.sh" > "$src/configure"
+  cat "$here/stubs/make.sh" > "$fixture/bin/make"
   chmod +x "$prefix/bin/wine" "$src/configure" "$fixture/bin/"*
 }
 
