@@ -20,14 +20,14 @@ if [ -z "$MINGW_CC" ]; then
 fi
 
 # 1. Full dual-arch bridge build.
-sh "$ROOT/tools/macos/metal-bridge.sh" "$TMP/out" "$MINGW_CC"
+sh "$ROOT/tools/macos/metal-bridge/metal-bridge.sh" "$TMP/out" "$MINGW_CC"
 test -f "$TMP/out/x86_64-unix/winmac_metal.so"
 test -f "$TMP/out/arm64-unix/winmac_metal.dylib"
 nm -gU "$TMP/out/x86_64-unix/winmac_metal.so" | grep -q ___wine_unix_call_funcs
 nm -gU "$TMP/out/arm64-unix/winmac_metal.dylib" | grep -q ___wine_unix_call_funcs
 
 # 2. Verify -DWINMAC_HAVE_MTL4=0 compiles cleanly on both x86_64 and arm64 at macOS 15.0.
-sed -n '/^#import <AppKit\/AppKit.h>/,/^OBJC$/p' "$ROOT/tools/macos/metal-bridge.sh" | sed '$d' > "$TMP/bridge.m"
+sed -n '/^#import <AppKit\/AppKit.h>/,$p' "$ROOT/tools/macos/metal-bridge/bridge.m" > "$TMP/bridge.m"
 for arch in x86_64 arm64; do
     /usr/bin/clang -include "$TMP/out/winmac-family.h" -arch "$arch" \
         -mmacosx-version-min=15.0 -DWINMAC_HAVE_MTL4=0 -O2 -fobjc-arc -Wall -Wno-unused-function \
@@ -48,7 +48,7 @@ done
 #include <string.h>
 typedef uint64_t u64;
 HDR
-    sed -n '/^#define ABI /p; /^struct init_args /p; /^struct release_args /p; /^struct submit_args /p; /^struct wait_args /p; /^struct texture_args /p; /^struct new_buffer_args /p' "$ROOT/tools/macos/metal-bridge.sh"
+    sed -n '/^#define ABI /p; /^struct init_args /p; /^struct release_args /p; /^struct submit_args /p; /^struct wait_args /p; /^struct texture_args /p; /^struct new_buffer_args /p' "$ROOT/tools/macos/metal-bridge/bridge.m"
     cat <<'OBJC'
 static u64 f32_bits(float v) { uint32_t u = 0; memcpy(&u, &v, 4); return (u64)u; }
 

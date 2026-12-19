@@ -115,7 +115,7 @@ if [ "$passed" = 0 ]; then
     echo "fsr4: no model passed its check on this Mac, so FSR 4 is not set up; MetalFX temporal upscales as before" >&2
     exit 1
 fi
-WINMAC_FSR4_ROOT="$root" WINMAC_BUILD_FSR4=1 sh "$repo/tools/macos/metal-bridge.sh" "$repo/target/metal-fsr4" "$cc"
+WINMAC_FSR4_ROOT="$root" WINMAC_BUILD_FSR4=1 sh "$repo/tools/macos/metal-bridge/metal-bridge.sh" "$repo/target/metal-fsr4" "$cc"
 # The bridge reads this folder at run time: the launchers and the updater take it from here.
 printf '%s\n' "$root" > "$repo/target/metal-fsr4/fsr4-root"
 case " $modes " in *" lite-rg "*) ;; *) echo "fsr4: this is the port's v3.2 release, without the reduced-grid modes (lite-rg, full-rg) of v4.7" ;; esac

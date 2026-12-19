@@ -6,7 +6,7 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/winmac-scratch.XXXXXX")"
 trap 'rm -f "$tmp/check.c" "$tmp/check"; rmdir "$tmp"' EXIT
 {
     printf '%s\n' '#include <assert.h>' '#include <stdint.h>' 'typedef uint64_t u64;'
-    sed -n '/^struct clamp_job {/,/^_Static_assert/p; /^static inline int direct_dispatch(/,/^}/p; /^enum indirect_fence {/,/^}/p; /^static inline u64 clamp_bytes(/,/^}/p' "$root/tools/macos/metal-bridge.sh"
+    sed -n '/^struct clamp_job {/,/^_Static_assert/p; /^static inline int direct_dispatch(/,/^}/p; /^enum indirect_fence {/,/^}/p; /^static inline u64 clamp_bytes(/,/^}/p' "$root/tools/macos/metal-bridge/bridge.m"
     cat <<'C'
 int main(void)
 {

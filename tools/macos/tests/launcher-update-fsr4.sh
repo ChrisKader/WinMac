@@ -26,10 +26,10 @@ mv() {
 MOCKS
 
 release="$work/release"
-mkdir -p "$release/WinMac.app" "$release/tools/macos"
+mkdir -p "$release/WinMac.app" "$release/tools/macos/metal-bridge"
 touch "$release/.winmac-root" "$release/WinMac.app/new" "$release/setup.sh" "$release/tools/macos/repro-native.sh"
 chmod +x "$release/setup.sh" "$release/tools/macos/repro-native.sh"
-cat > "$release/tools/macos/metal-bridge.sh" <<'BUILD'
+cat > "$release/tools/macos/metal-bridge/metal-bridge.sh" <<'BUILD'
 #!/bin/sh
 set -eu
 printf '%s\n' "$1" >> "$CASE_DIR/builds"

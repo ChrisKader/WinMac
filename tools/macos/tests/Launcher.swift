@@ -684,7 +684,8 @@ struct LauncherTests {
         precondition(Settings.fsrReducedGrid(root: repo))
         precondition(settings.upscalerLabel("fsr4-lite-rg", "FSR 4 Lite, reduced grid", fsrInstalled: true) == "FSR 4 Lite, reduced grid")
         // A bridge older than its source does not count.
-        for source in ["macos/metal-bridge.sh", "metal/bridge/dualsense.m", "metal/bridge/dualsense-usb.h",
+        for source in ["macos/metal-bridge/metal-bridge.sh", "macos/metal-bridge/bridge.m",
+                       "metal/bridge/dualsense.m", "metal/bridge/dualsense-usb.h",
                        "metal/frame-replay/frame-capture.h", "metal/fg-projection/projected.h",
                        "metal/bridge/test-dualsense.m"] {
             let bridgeSource = repo.appendingPathComponent("tools/" + source)

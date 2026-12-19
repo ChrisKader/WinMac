@@ -2,7 +2,7 @@
 # Compile the production shader directly from the Metal bridge, without Wine.
 set -eu
 cd "$(dirname "$0")/../../.."
-bridge=tools/macos/metal-bridge.sh
+bridge=tools/macos/metal-bridge/bridge.m
 bin=$(mktemp -t winmac-fg-snapshot)
 trap 'unlink "$bin"' EXIT
 {

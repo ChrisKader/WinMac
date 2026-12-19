@@ -153,7 +153,7 @@ bridge_needs_build() {
   local input
   [[ -s $dll && -s $so ]] || return 0
   [[ $dir != target/metal || -s $arm64 ]] || return 0
-  for input in tools/macos/metal-bridge.sh tools/metal/bridge/dualsense*.m \
+  for input in tools/macos/metal-bridge/* tools/metal/bridge/dualsense*.m \
                tools/metal/bridge/*.h tools/metal/bridge/msc-worker.c \
                tools/metal/fg-projection/projected.h tools/metal/frame-replay/*capture.h "$@"; do
     [[ $input -nt $so || $input -nt $dll || ( $dir == target/metal && $input -nt $arm64 ) ]] && return 0
@@ -166,8 +166,8 @@ for bridge in target/metal target/metal-speaker-trial; do
   mingw_cc="$BREW/bin/x86_64-w64-mingw32-gcc"
   if [[ $bridge == target/metal ]]; then
     [[ -x $mingw_cc ]] || die "no $mingw_cc: brew install mingw-w64 and run ./setup.sh again"
-    sh tools/macos/metal-bridge.sh "$bridge" "$mingw_cc" || die "$bridge failed to build"
-  elif ! sh tools/macos/metal-bridge.sh "$bridge" "$mingw_cc" --speaker-trial; then
+    sh tools/macos/metal-bridge/metal-bridge.sh "$bridge" "$mingw_cc" || die "$bridge failed to build"
+  elif ! sh tools/macos/metal-bridge/metal-bridge.sh "$bridge" "$mingw_cc" --speaker-trial; then
     # Keep the launcher from picking up a partially rebuilt optional bridge.
     rm -f "$bridge/x86_64-windows/winmac_metal.dll"
     print -u2 "The optional DualSense speaker bridge failed to build. Continuing without controller audio."

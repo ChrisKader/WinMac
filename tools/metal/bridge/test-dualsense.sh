@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../../.."
 mkdir -p target
 if [ "${1:-}" = --wine ]; then
     out=target/metal-dualsense-test
-    sh tools/macos/metal-bridge.sh "$out" "${WINDOWS_CC:-/opt/homebrew/bin/x86_64-w64-mingw32-gcc}" --test-dualsense
+    sh tools/macos/metal-bridge/metal-bridge.sh "$out" "${WINDOWS_CC:-/opt/homebrew/bin/x86_64-w64-mingw32-gcc}" --test-dualsense
     export WINMAC_GPU=metal WINEDLLPATH="$PWD/$out"
     export WINMAC_METAL_DLL="Z:$(printf '%s' "$WINEDLLPATH/x86_64-windows/winmac_metal.dll" | tr / '\\')"
     export WINMAC_MSC_LIB="${WINMAC_MSC_LIB:-$PWD/target/wine-cx/lib/external/D3DMetal.framework/Versions/A/Resources/libmetalirconverter.dylib}"

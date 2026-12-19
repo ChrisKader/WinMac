@@ -31,7 +31,7 @@ fi
 static int gpu_family;
 OBJC
     sed -n '/^typedef struct IRCompiler IRCompiler;/,/^static void configure(IRCompiler \*compiler)/p
-            /^static void configure(IRCompiler \*compiler)/,/^}/ { /^static void configure(IRCompiler \*compiler)/!p; }' "$root/tools/macos/metal-bridge.sh"
+            /^static void configure(IRCompiler \*compiler)/,/^}/ { /^static void configure(IRCompiler \*compiler)/!p; }' "$root/tools/macos/metal-bridge/bridge.m"
     cat <<'OBJC'
 int main(int argc, char **argv) {
     @autoreleasepool {

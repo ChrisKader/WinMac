@@ -105,7 +105,7 @@ leaves Metal pipeline creation to gameplay.
 When updating an existing build, rebuild the bridge for ABI 32 before running.
 
 ```sh
-sh tools/macos/metal-bridge.sh target/metal "$(brew --prefix)/bin/x86_64-w64-mingw32-gcc"
+sh tools/macos/metal-bridge/metal-bridge.sh target/metal "$(brew --prefix)/bin/x86_64-w64-mingw32-gcc"
 ```
 
 ## Tune before you play
@@ -376,7 +376,7 @@ The experimental controller speaker and audio-based grip effects require USB.
 | `crates/winmac-game` | Build identification, hooks and shader-pack formats |
 | `crates/winmac-metal-host`, `crates/winmac-metal-proto` | The macOS side of the Metal bridge and its protocol |
 | `shaders/replace` | The replacement shader format and the heap layout include. No title shaders |
-| `tools/macos` | Setup, the Wine build and its patches, launchers, `metal-bridge.sh`, the test runner |
+| `tools/macos` | Setup, the Wine build and its patches, launchers, the Metal bridge (`metal-bridge/`), the test runner |
 
 ## Development
 

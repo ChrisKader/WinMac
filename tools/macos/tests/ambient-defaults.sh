@@ -169,6 +169,7 @@ for input in dualsense.m dualsense-usb.h; do
     rm "$fixture/tools/metal/bridge/$input"
 done
 touch -t 200001010000 "$fsr/x86_64-windows/winmac_metal.dll"
-touch "$dir/metal-bridge.sh"
+mkdir -p "$dir/metal-bridge"
+touch "$dir/metal-bridge/bridge.m"
 check metal-speaker-trial/temporal HOME="$fixture" WINMAC_FSR4=412 BRIDGE_DIR=metal-speaker-trial WINMAC_DUALSENSE_SPEAKER=1
 echo 'DualSense speaker bridge selection and FSR fallback passed'

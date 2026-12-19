@@ -6,7 +6,7 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/winmac-rt-overlap.XXXXXX")"
 trap 'rm -f "$tmp/check.c" "$tmp/check"; rmdir "$tmp"' EXIT
 {
     printf '%s\n' '#include <assert.h>' '#include <stdint.h>' 'typedef uint64_t u64;'
-    sed -n '/^struct rt_write_run {/,/^}/p' "$root/tools/macos/metal-bridge.sh"
+    sed -n '/^struct rt_write_run {/,/^}/p' "$root/tools/macos/metal-bridge/bridge.m"
     cat <<'C'
 int main(void)
 {

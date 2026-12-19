@@ -5,9 +5,9 @@ cd "$(dirname "$0")/../../.."
 tmp=$(mktemp -d)
 trap 'rm -f "$tmp/test"; rmdir "$tmp"' EXIT
 {
-    # The bridge compiler pre-includes this generated header.
-    sed -n "/^cat > .*winmac-family.h.*'HEADER'$/,/^HEADER$/ {/^cat >/d; /^HEADER$/!p; }" tools/macos/metal-bridge.sh
-    sed -n '/^#import <AppKit\/AppKit.h>/,/^OBJC$/ { /^OBJC$/!p; }' tools/macos/metal-bridge.sh
+    # The bridge compiler pre-includes this header.
+    cat tools/macos/metal-bridge/winmac-family.h
+    sed -n '/^#import <AppKit\/AppKit.h>/,$p' tools/macos/metal-bridge/bridge.m
     cat <<'TEST'
 #include <assert.h>
 #define OP(kind, words) ((u64)(kind) | ((u64)(words) << 16))
