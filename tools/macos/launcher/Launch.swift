@@ -658,6 +658,9 @@ struct Settings: Codable {
         for folder in ["tools/macos/metal-bridge", "tools/macos/fsr4/build"] {
             let dir = root.appendingPathComponent(folder)
             for file in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] {
+                // A folder's own date changes when a file in it is replaced; its files are looked at themselves.
+                var isFolder: ObjCBool = false
+                if fm.fileExists(atPath: dir.appendingPathComponent(file).path, isDirectory: &isFolder), isFolder.boolValue { continue }
                 if let changed = modified(dir.appendingPathComponent(file)), changed > built { return false }
             }
         }
