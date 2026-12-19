@@ -32,7 +32,7 @@ Wine built with a macOS 27 SDK used to crash on macOS 26 at its first start, in 
 Every launcher ends in `tools/macos/winmac.sh`, which takes `winmac.exe`'s arguments (`config`, `gpu-check`, `run --execute <exe>`, ...). It:
 
 - uses `target/wine-cx/bin/wine` unless `WINE` is set, and stops if D3DMetal is not installed in that Wine;
-- builds a minimal DXC front end over the `libdxcompiler.dylib` that D3DMetal ships (`tools/macos/dxc-d3dmetal.sh`) and sets `WINMAC_HELPER_DXC` to it, unless you set it yourself (see "The indirect argument clamp" below);
+- builds a minimal DXC front end over the `libdxcompiler.dylib` that D3DMetal ships (`tools/macos/dxc-d3dmetal/dxc-d3dmetal.sh`) and sets `WINMAC_HELPER_DXC` to it, unless you set it yourself (see "The indirect argument clamp" below);
 - signs Wine's loader ad hoc if it has no valid signature, because macOS services that check their caller, such as the Neural Engine behind MetalFX temporal upscaling, refuse an unsigned process; an unsigned loader leaves MetalFX on its spatial scaler;
 - builds `winmac.exe` (with the `diagnostics` feature when `WINMAC_DIAGNOSTICS=1`);
 - applies a switch set from `tools/macos/sets/<name>.txt` when `WINMAC_SET=<name>` is given (a variable already set wins over the set);
