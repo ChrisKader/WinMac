@@ -103,7 +103,7 @@ external drive can take that long.
 
     winmac replay <folder> [--loops 5] [--timing detailed] [experiments]
 
-On a Mac: `tools/macos/replay.sh <folder> ...`, which runs it under Wine in
+On a Mac: `tools/macos/replay/replay.sh <folder> ...`, which runs it under Wine in
 a prefix of its own. `<folder>` is the one given as `WINMAC_RECORD` (its
 last capture) or a capture. Do not run it while a title runs: they share the
 GPU, and the numbers are of both. (In a checkout with `../shared/wine-cx`
@@ -180,8 +180,8 @@ the BLAKE3 of their DXIL.
 To measure a change of the translator: record once with the build in use
 (its containers are kept), then, with the changed build and its switches,
 
-    tools/macos/replay.sh <folder> --retranslate <shaders>
-    tools/macos/replay.sh <folder> --compare --shaders <shaders>
+    tools/macos/replay/replay.sh <folder> --retranslate <shaders>
+    tools/macos/replay/replay.sh <folder> --compare --shaders <shaders>
 
 ### What a replay takes
 

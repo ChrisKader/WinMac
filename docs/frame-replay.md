@@ -1,6 +1,6 @@
 # Offline Metal replay
 
-Use `tools/macos/frame-replay.sh` to generate a synthetic input, replay a
+Use `tools/macos/replay/frame-replay.sh` to generate a synthetic input, replay a
 small set of Metal passes and compare the final output with the reference
 stored in the file. The tool runs on macOS with the command line developer
 tools and a Metal device. It builds `target/frame-replay` on first use.
@@ -12,7 +12,7 @@ Run these commands from the checkout root. Use new paths outside the
 checkout for fixtures, exported results and traces. Keep all captures local.
 
 ```sh
-tool=tools/macos/frame-replay.sh
+tool=tools/macos/replay/frame-replay.sh
 out=$(mktemp -d "${TMPDIR:-/tmp}/winmac-replay.XXXXXX")
 "$tool" lighting "$out/light.wmf2"
 "$tool" inspect "$out/light.wmf2"
@@ -86,8 +86,8 @@ variables before the next launch to disable capture.
 
 ```sh
 sample="$WINMAC_FRAME_DIR/frame-$WINMAC_FRAME_AT.wmf1"
-tools/macos/frame-replay.sh inspect "$sample"
-tools/macos/frame-replay.sh replay "$sample" 3
+tools/macos/replay/frame-replay.sh inspect "$sample"
+tools/macos/replay/frame-replay.sh replay "$sample" 3
 ```
 
 The V1 file includes the presented input and an offscreen reference
@@ -119,8 +119,8 @@ Keep captures local and unset `WINMAC_COMPUTE_AT` before the next launch.
 
 ```sh
 sample="$WINMAC_FRAME_DIR/frame-$WINMAC_COMPUTE_AT-motion.wmf2"
-tools/macos/frame-replay.sh inspect "$sample"
-tools/macos/frame-replay.sh replay "$sample" 3
+tools/macos/replay/frame-replay.sh inspect "$sample"
+tools/macos/replay/frame-replay.sh replay "$sample" 3
 ```
 
 The V2 file contains the active input rectangle, snapshot constants,
@@ -142,7 +142,7 @@ The fixed dispatch benchmark and converted pipeline need macOS 26 or
 later. The aligned paths require 32-lane SIMD groups.
 
 ```sh
-tool=tools/macos/frame-replay.sh
+tool=tools/macos/replay/frame-replay.sh
 out=$(mktemp -d "${TMPDIR:-/tmp}/winmac-matrix.XXXXXX")
 "$tool" matmul "$out/jobs.wmf2"
 "$tool" compare-matmul "$out/jobs.wmf2" 100 "$out/jobs"
@@ -208,7 +208,7 @@ absolute file paths. The helper checks each file's size and SHA-256 digest
 and verifies the reconstructed DXIL fingerprint before conversion.
 
 ```sh
-tool=tools/macos/frame-replay.sh
+tool=tools/macos/replay/frame-replay.sh
 out=$(mktemp -d)
 "$tool" shadow "$out/blur.wmf2" 4
 "$tool" inspect "$out/blur.wmf2"
@@ -246,7 +246,7 @@ classification. Set `hair` and `nohair` to absolute paths to your own
 matching VSH2 files and use the converter setup described above.
 
 ```sh
-tool=tools/macos/frame-replay.sh
+tool=tools/macos/replay/frame-replay.sh
 out=$(mktemp -d)
 "$tool" masks "$out/center.wmf2" center
 "$tool" inspect "$out/center.wmf2"
@@ -291,7 +291,7 @@ default. Run `tools/macos/tests/exchange-bridge/exchange-bridge.sh "$hair"` to c
 activation, cache retries and fallback with the installed local bridge.
 
 ```sh
-tool=tools/macos/frame-replay.sh
+tool=tools/macos/replay/frame-replay.sh
 out=$(mktemp -d)
 "$tool" masks "$out/center.wmf2" center
 "$tool" compare-exchange "$hair" "$out/center.wmf2" 100 "$out/result"
@@ -320,7 +320,7 @@ repeated condition within each of nine groups in one shader revision.
 Ballot reuse is limited to offline replay.
 
 ```sh
-tool=tools/macos/frame-replay.sh
+tool=tools/macos/replay/frame-replay.sh
 out=$(mktemp -d)
 "$tool" masks "$out/full.wmf2" full
 "$tool" compare-ballot "$hair" "$out/full.wmf2" 100 "$out/result"

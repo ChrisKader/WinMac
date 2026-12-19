@@ -29,7 +29,7 @@ Rebuild the Metal bridge after any change in `tools/macos/metal-bridge/` (the bu
 - **Count frames over a fixed window** with other apps closed. To claim a gain under 15 %, run with and without in turns (A B A B). A switch that changes shader translation rebuilds pipelines each time it flips, so test it in blocks: one warm-up run, then three of each. `WINMAC_AB=<SWITCH>:<seconds>` flips a run-time switch within one run.
 - **Expect a slow state** in some long runs unless the macOS settings in [docs/SLOW-RUNS.md](docs/SLOW-RUNS.md) are set. Take three runs a side and report the spread.
 - **Do not build while the game boots**: background builds slow the start several times over.
-- **Use frame replay for GPU changes** ([docs/replay.md](docs/replay.md), `tools/macos/replay.sh`). Recordings contain game shaders: keep them local, never commit them.
+- **Use frame replay for GPU changes** ([docs/replay.md](docs/replay.md), `tools/macos/replay/replay.sh`). Recordings contain game shaders: keep them local, never commit them.
 - **Look at the picture first, speed second.** A change that passes every test can still draw wrong pictures in the game.
 
 ## Release the Mac launcher

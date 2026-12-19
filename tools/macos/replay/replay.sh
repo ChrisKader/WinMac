@@ -2,7 +2,7 @@
 # Runs a captured frame again (docs/replay.md) on macOS: builds WinMac for
 # Windows and runs `winmac replay` under CrossOver Wine with Apple's
 # D3DMetal, in a Wine prefix of its own, never the one a title runs in.
-#   tools/macos/replay.sh <capture folder> [replay arguments]
+#   tools/macos/replay/replay.sh <capture folder> [replay arguments]
 # Paths among the arguments (the capture, --shaders, --retranslate, --image)
 # are macOS paths; they are handed to Wine as Z: paths.
 # WINE defaults to the Wine that tools/macos/build-crossover-wine.sh builds,
@@ -20,7 +20,7 @@
 # waits for a run that is going on, and a run started meanwhile waits for it
 # (not for --summary or --listing, which need no GPU).
 set -e
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 ROOT="$PWD"
 SHARED="$(dirname "$ROOT")/shared"
 if [ -x "$SHARED/wine-cx/bin/wine" ]; then
@@ -45,13 +45,13 @@ if [ -x "$SHARED/wine-cx/bin/wine" ]; then
             fi
             print -r -- "replay (pid $$) since $(date "+%Y-%m-%d %H:%M:%S")" > "$2"
             shift 2
-            "$@"' replay "$SHARED/game.lock" "$SHARED/game.owner" "$ROOT/tools/macos/replay.sh" "$@"
+            "$@"' replay "$SHARED/game.lock" "$SHARED/game.owner" "$ROOT/tools/macos/replay/replay.sh" "$@"
     fi
 fi
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 WINE="${WINE:-$HOME/Library/Caches/winmac-macos/target/wine-cx/bin/wine}"
 [ -x "$WINE" ] || { echo "no Wine at $WINE: run tools/macos/build-crossover-wine.sh first" >&2; exit 1; }
-[ $# -ge 1 ] || { echo "usage: tools/macos/replay.sh <capture folder> [replay arguments]" >&2; exit 1; }
+[ $# -ge 1 ] || { echo "usage: tools/macos/replay/replay.sh <capture folder> [replay arguments]" >&2; exit 1; }
 if [ "${WINMAC_DIAGNOSTICS:-0}" = 1 ]; then
     cargo build --quiet --release -p winmac --features diagnostics --target x86_64-pc-windows-gnullvm
 else

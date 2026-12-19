@@ -2,7 +2,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$(dirname "$0")/../../../.." && pwd)
-tool="$root/tools/macos/frame-replay.sh"
+tool="$root/tools/macos/replay/frame-replay.sh"
 work=$(mktemp -d "${TMPDIR:-/tmp}/winmac-frame.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 cd "$work"
